@@ -1,0 +1,842 @@
+/* ===== 색상 (기획안 팔레트) ===== */
+:root {
+  --cream: #FFF3E2;
+  --pink: #FAD6D2;
+  --red: #F47769;
+  --yellow: #F6C85F;
+  --blue: #9CB9E8;
+  --navy: #172653;
+  --slot: 25vw;
+  /* 초밥 한 칸 너비: 화면의 1/4 → 4개가 보임 */
+  --time: 20s;
+  /* 초밥 7개가 한 바퀴 도는 시간 (클수록 느림) */
+}
+
+/* ===== 기본 설정 ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  color: var(--navy);
+  font-family: "Pretendard", "Noto Sans KR", sans-serif;
+}
+
+/* ===== 제목 ===== */
+.title-area {
+  padding: 60px 20px 30px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: "Rampart One", "Pretendard", sans-serif;
+  font-size: 170px;
+  color: var(--navy);
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-family: "Noto Serif Japanese", serif;
+  font-size: 20px;
+  color: var(--red);
+}
+
+/* ===== 가로 레일 ===== */
+/* .rail = 창문. 밖으로 나간 부분은 잘라서 숨긴다 */
+.rail {
+  overflow: hidden;
+  margin-top: auto;
+}
+
+/* .track = 창문 뒤에서 움직이는 긴 띠 (레일 그림 + 초밥 14개) */
+.track {
+  display: flex;
+  align-items: flex-end;
+  width: max-content;
+  /* 초밥 14개 길이만큼 길어짐 */
+  padding-top: 30px;
+
+  background-image: url(img/rail.png);
+  background-size: calc(var(--slot) * 3.5) auto;
+  background-position: left center;
+  /* 레일 그림을 한 칸 크기로 */
+  background-repeat: repeat-x;
+  /* 가로로 계속 이어 붙임 */
+
+  animation: move-right var(--time) linear infinite;
+}
+
+/* 띠를 반(-50%)만큼 왼쪽에서 시작 → 제자리까지 오른쪽으로 이동 */
+/* 반 = 원본 7개 길이라서, 끝나는 순간 처음 모습과 똑같아 끊겨 보이지 않는다 */
+@keyframes move-right {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* 마우스를 레일에 올리면 멈춤 → 참치를 클릭하기 쉬워진다 */
+.rail:hover .track {
+  animation-play-state: paused;
+}
+
+/* 움직임을 줄여달라는 설정을 쓰는 사람에게는 멈춰서 보여준다 */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}
+
+/* ===== 초밥 자리 ===== */
+.sushi-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--slot);
+  margin-bottom: 20px;
+  color: var(--navy);
+  text-decoration: none;
+  transition: transform 0.2s;
+  cursor: pointer;
+  /* 마우스를 올리면 손가락 모양 포인터 표시 */
+}
+
+.sushi-slot:hover {
+  transform: scale(1.1);
+  /* 마우스를 올리면 커진다 */
+}
+
+/* 이미지 박스 */
+.image-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 180px;
+  height: 130px;
+  background: white;
+  border: 3px dashed var(--blue);
+  border-radius: 50%;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.image-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+  display: block;
+}
+
+.sushi-name {
+  margin-top: 8px;
+  font-weight: bold;
+}
+
+/* ===== 안내 문구 ===== */
+.guide {
+  margin-top: 24px;
+  margin-bottom: 50px;
+  /* 화면 바닥에서 전체 높이의 약 1/3 위치에 레일이 오도록 여백 설정 */
+  text-align: center;
+  color: var(--navy);
+}
+
+/* ===== 다음 페이지 버튼 ===== */
+.next-btn {
+  align-self: center;
+  /* body가 세로 flex라서, 가로 가운데로 보냄 */
+  margin-bottom: 40px;
+  /* 화면 맨 아래에서 떨어진 거리 */
+  padding: 12px 40px;
+  background: var(--navy);
+  color: var(--cream);
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 30px;
+  /* 끝을 둥글게 */
+  transition: transform 0.2s;
+}
+
+.next-btn:hover {
+  background: var(--red);
+  /* 마우스를 올리면 빨간색 */
+  transform: scale(1.05);
+  /* 살짝 커짐 */
+}
+
+/* ===== 팝업 ===== */
+.popup {
+  display: none;
+  /* 평소에는 숨김 */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: rgba(23, 38, 83, 0.7);
+}
+
+.popup:target {
+  display: flex;
+  /* 주소가 #tuna-popup이면 보임 */
+}
+
+.popup-box {
+  width: 340px;
+  padding: 30px;
+  background: var(--cream);
+  border: 4px solid var(--navy);
+  border-radius: 20px;
+  text-align: center;
+}
+
+.popup-image {
+  width: 100%;
+  height: 160px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+}
+
+.popup-title {
+  margin: 0 0 8px;
+  color: var(--red);
+}
+
+.popup-text {
+  margin: 0 0 20px;
+  line-height: 1.6;
+}
+
+.popup-close {
+  display: inline-block;
+  padding: 8px 24px;
+  background: var(--navy);
+  color: var(--cream);
+  border-radius: 20px;
+  text-decoration: none;
+}
+
+
+
+
+
+
+
+/*===================================== page_2 ==================================*/
+
+/* =====================================================
+   2페이지: 회전초밥 역사 타임라인
+   모든 규칙 앞에 .timeline을 붙여서 1페이지에는 영향이 없게 함
+   ===================================================== */
+
+/* ===== 타임라인 전체 (벽 배경) ===== */
+.timeline {
+  --wood: #D9A066;
+  /* 나무 색 (이 영역에서만 사용) */
+  position: relative;
+  flex: 1;
+  /* body가 세로 flex라서 남은 높이를 채움 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 2vh;
+  background: linear-gradient(var(--cream), var(--pink));
+}
+
+/* 화면 맨 아래 나무 카운터 */
+.timeline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7vh;
+  background: var(--wood);
+  box-shadow: inset 0 6px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* ===== 위쪽 노란 간판 ===== */
+.timeline .noren {
+  width: min(90vw, 560px);
+  margin-bottom: 1vh;
+  padding: 1.2vh 2vw 1.6vh;
+  text-align: center;
+  color: var(--cream);
+  background-color: var(--navy);
+  /* 얇은 세로줄로 천이 4장처럼 보이게 */
+  background-image: repeating-linear-gradient(90deg,
+      transparent 0 calc(25% - 2px),
+      rgba(255, 243, 226, 0.35) calc(25% - 2px) 25%);
+  border-radius: 0 0 16px 16px;
+}
+
+.timeline .logo {
+  margin: 0;
+  font-family: "Rampart One", "Pretendard", sans-serif;
+  font-size: clamp(28px, 4vw, 56px);
+}
+
+.timeline .logo-sub {
+  margin: 0.2em 0 0;
+  font-family: "Noto Serif Japanese", serif;
+  letter-spacing: 0.3em;
+  color: var(--pink);
+}
+
+/* ===== 왼쪽 세로 간판 ===== */
+.timeline .sign {
+  position: absolute;
+  left: 2vw;
+  top: 30%;
+  margin: 0;
+  padding: 1em 0.6em;
+  writing-mode: vertical-rl;
+  /* 글자를 세로로 */
+  letter-spacing: 0.3em;
+  font-family: "Noto Serif Japanese", serif;
+  font-weight: bold;
+  color: var(--navy);
+  background: var(--cream);
+  border: 3px solid var(--wood);
+  border-radius: 6px;
+}
+
+/* ===== 레일 영역 ===== */
+.timeline .rail-area {
+  position: relative;
+  /* 접시 좌표(%)의 기준이 되는 상자 */
+  z-index: 1;
+  width: min(92vw, 130vh);
+  /* 화면 너비(또는 높이)에 맞춰 같이 줄어듦 */
+  aspect-ratio: 1671 / 941;
+  /* 레일 PNG의 가로:세로 비율 (이미지를 바꾸면 이 숫자도 바꾸기) */
+  font-size: min(1.2vw, 1.7vh);
+  /* 접시 글자도 레일과 같이 줄어들게 함 */
+
+  background-image: url(img/rail_zigzag.png);
+  /* 첨부한 레일 PNG를 이 이름으로 img 폴더에 넣기 */
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* ===== 접시 (임시) ===== */
+.timeline .plate {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  /* left, top이 접시의 '가운데'가 되게 함 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10%;
+  /* 레일 영역 너비의 10% */
+  aspect-ratio: 3 / 2;
+  background: var(--cream);
+  border: 0.3em solid var(--blue);
+  border-radius: 50%;
+  box-shadow: 0 0.4em 0 rgba(23, 38, 83, 0.25);
+  color: var(--navy);
+  font-weight: bold;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.timeline .plate:hover,
+.timeline .plate:focus-visible {
+  transform: translate(-50%, -50%) scale(1.12);
+  /* 위치(translate)는 그대로 두고 커지게 */
+}
+
+/* ===== 접시 위치 (left: 가로 %, top: 세로 %) ===== */
+.timeline .p1 {
+  left: 16%;
+  top: 15%;
+}
+
+/* 광어 */
+.timeline .p2 {
+  left: 58%;
+  top: 15%;
+}
+
+/* 계란 */
+.timeline .p3 {
+  left: 40%;
+  top: 34%;
+}
+
+/* 연어알 */
+.timeline .p4 {
+  left: 60%;
+  top: 52%;
+}
+
+/* 연어 */
+.timeline .p5 {
+  left: 40%;
+  top: 71%;
+}
+
+/* 참치 */
+.timeline .p6 {
+  left: 30%;
+  top: 89%;
+}
+
+/* 새우 */
+.timeline .p7 {
+  /* 빈 접시 (3페이지로 이동) */
+  left: 100%;
+  top: 89%;
+  background: #fff;
+  border-color: var(--red);
+}
+
+/* ===== 역사 팝업 ===== */
+.timeline .pop {
+  display: none;
+  /* 평소에는 숨김 */
+  position: fixed;
+  inset: 0;
+  /* 화면 전체를 덮음 */
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  background: rgba(23, 38, 83, 0.7);
+  /* 타임라인 배경이 어두워짐 */
+  backdrop-filter: blur(4px);
+  /* 뒤 화면을 살짝 흐리게 */
+}
+
+.timeline .pop:target {
+  display: flex;
+  /* 주소가 #y1 등일 때만 보임 */
+}
+
+/* 크림색 카드 */
+.timeline .card {
+  position: relative;
+  width: min(88vw, 640px);
+  min-height: 300px;
+  padding: 40px;
+  background: var(--cream);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 var(--pink);
+  color: var(--navy);
+}
+
+/* 오른쪽 위 닫기 버튼 */
+.timeline .pop-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  color: var(--red);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.timeline .pop-close:hover {
+  background: var(--red);
+  color: var(--cream);
+}
+
+/* 큰 연도 */
+.timeline .year {
+  margin: 0;
+  font-size: clamp(48px, 9vw, 88px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* 사건 제목 (알약 모양) */
+.timeline .event {
+  display: inline-block;
+  margin: 12px 0 16px;
+  padding: 4px 20px;
+  background: var(--pink);
+  border-radius: 999px;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+}
+
+/* 본문 (오른쪽 아래 이미지와 안 겹치게 60%만 사용) */
+.timeline .text {
+  width: 60%;
+  margin: 0;
+  line-height: 1.8;
+}
+
+/* 오른쪽 아래 살짝 기울어진 초밥 이미지 자리 */
+.timeline .pop-img {
+  position: absolute;
+  right: -24px;
+  bottom: -24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38%;
+  aspect-ratio: 3 / 2;
+  background: #fff;
+  border: 3px dashed var(--blue);
+  border-radius: 50%;
+  font-size: 14px;
+  transform: rotate(-8deg);
+  /* 살짝 기울임 */
+}
+
+
+
+/* =====================================================
+   3페이지: 나만의 초밥 만들기 (.make 안에서만 적용)
+   ===================================================== */
+
+.make {
+  --wood: #D9A066;
+  --dark: #5A3418;
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;                /* 커진 초밥이 화면 밖으로 안 나가게 */
+  background: linear-gradient(var(--dark), #8A5429);
+}
+
+.make input {
+  display: none;                   /* 체크 칸은 숨기고 label로만 누름 */
+}
+
+/* ===== 위쪽 간판 ===== */
+.make .noren {
+  width: min(90vw, 520px);
+  padding: 1vh 2vw 1.4vh;
+  text-align: center;
+  color: var(--cream);
+  background: var(--navy);
+  border-radius: 0 0 16px 16px;
+}
+
+.make .logo {
+  margin: 0;
+  font-family: "Rampart One", "Pretendard", sans-serif;
+  font-size: clamp(26px, 3.5vw, 48px);
+}
+
+.make .logo-sub {
+  margin: 0.1em 0 0;
+  font-family: "Noto Serif Japanese", serif;
+  letter-spacing: 0.3em;
+  color: var(--pink);
+}
+
+/* ===== 재료 칸 (위쪽 선반 + 양옆 쟁반 공통) ===== */
+.make .shelf {
+  display: flex;
+  flex-wrap: wrap;                 /* 화면이 좁으면 다음 줄로 */
+  justify-content: center;
+  gap: 0.8vw;
+  max-width: 96vw;
+  margin-top: 2vh;
+  padding: 1.2vh 1.2vw;
+  background: var(--wood);
+  border: 4px solid var(--dark);
+  border-radius: 10px;
+  transition: opacity 0.5s;
+}
+
+.make .item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6vh;
+  width: min(9.5vw, 130px);        /* 8개가 한 줄에 들어오게 줄임 */
+  padding: 0.8vh;
+  background: #B87F3E;
+  border: 3px solid var(--dark);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.make .item:hover {
+  transform: translateY(-4px);
+}
+
+/* 재료 하나를 감싸는 상자 (투명 label을 겹치기 위한 기준) */
+.make .pick {
+  position: relative;
+}
+
+/* 선택 취소용 투명 label: 평소에는 숨김 */
+.make .undo {
+  display: none;
+  position: absolute;
+  inset: 0;                        /* 재료 칸 전체를 덮음 */
+  z-index: 1;
+  cursor: pointer;
+}
+
+/* 이 재료가 선택되면 투명 label이 위에 덮임 → 다시 누르면 '선택 안 함'이 체크됨 */
+.make input:checked ~ .undo {
+  display: block;
+}
+
+.make .item img,
+.make .thumb {
+  display: block;
+  width: 100%;
+  height: 7vh;
+  object-fit: contain;
+}
+
+/* 이름표 */
+.make .item b {
+  padding: 0.2em 0.8em;
+  background: var(--cream);
+  color: var(--navy);
+  border-radius: 4px;
+}
+
+/* 이미지 없는 재료 (임시 동그라미) */
+.make .thumb { width: 60%; border-radius: 50%; }
+.make .t-wasabi { background: #8BC34A; }
+.make .t-onion { background: #F3EBDD; }
+
+/* 선택된 재료: 노란 배경 + 빨간 테두리 (radio, checkbox 모두 이 규칙 하나) */
+.make input:checked + .item {
+  background: var(--yellow);
+  box-shadow: 0 0 0 4px var(--red);
+  transform: translateY(-4px);
+}
+
+/* ===== 도마 영역 ===== */
+.make .table {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 50vh;
+}
+
+.make .side {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+  transition: opacity 0.5s;
+}
+
+.make .left { left: 3vw; }
+.make .right { right: 3vw; }
+
+/* 가운데에 겹쳐 놓는 4개는 위치를 같이 정함 (정중앙) */
+.make .board,
+.make .plate,
+.make .glow,
+.make .sushi {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* 도마 */
+.make .board {
+  height: 72%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(#E9B66E, var(--wood));
+  border: 0.8vh solid #B9783A;
+  border-radius: 14px;
+  box-shadow: 0 1.5vh 0 var(--dark);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+/* 황금 접시 (처음에는 작고 투명) */
+.make .plate {
+  top: 56%;
+  height: 74%;
+  aspect-ratio: 2 / 1;
+  background: radial-gradient(ellipse at 50% 45%, #FFF1B8 0 30%, #F6C85F 31% 70%, #D9A02B 100%);
+  border: 0.6vh solid #B8801C;
+  border-radius: 50%;
+  box-shadow: 0 1.2vh 0 #8A5A10;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+/* 뒤에서 퍼지는 빛 */
+.make .glow {
+  height: 110%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(246, 200, 95, 0.9), transparent 65%);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+/* ===== 초밥 영역 (재료 선택 + 완성 화면 공통) ===== */
+.make .sushi {
+  height: 56%;
+  aspect-ratio: 1672 / 941;        /* 밥/토핑 PNG 프레임 비율 */
+  transition: transform 0.8s;
+}
+
+/* 층 하나하나: 초밥 영역과 같은 크기로 겹침 (처음에는 투명) */
+.make .layer {
+  position: absolute;
+  left: var(--x, 0%);              /* 위치 조정용 값 (아래 '재료 위치' 참고) */
+  top: var(--y, 0%);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateY(-12%) scale(0.9);   /* 위에서 내려와 쌓이는 느낌 */
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+/* 이미지가 아직 없는 재료: 이름 적힌 임시 모양 */
+.make .ph {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  font-size: 1.1vw;
+  font-weight: bold;
+}
+
+.make .l-rice {
+  opacity: 1;                      /* 밥은 처음부터 보임 */
+  transform: none;
+}
+
+.make .l-wasabi {
+  padding-top: 25%;
+  color: #3B5E1A;
+  background: radial-gradient(ellipse 12% 8% at 50% 48%, #8BC34A 98%, transparent 100%);
+}
+.make .l-onion {
+  padding-top: 37%;
+  color: #8A7A5A;
+  background: radial-gradient(ellipse 18% 8% at 50% 66%, #F3EBDD 98%, transparent 100%);
+}
+
+/* 재료 위치: --x 가로, --y 세로 (밥 기준으로 얼마나 옮길지) */
+.make .l-salmon,
+.make .l-flatfish,
+.make .l-shrimp,
+.make .l-candy,
+.make .l-tuna,
+.make .l-roe,
+.make .l-egg,
+.make .l-cucumber { --x: 0%; --y: 0%; }   /* 메인 토핑 8개 공통 */
+/* 김 2종류: 다른 재료와 이미지 크기가 달라서 크기(width)와 위치를 따로 정함 */
+.make .l-gim { width: 54%; height: auto; --x: 25%; --y: -1%; }   /* 이미지 1: 기본값 (김 먼저, 계란, 그 외 메인) */
+.make .l-gim-roe { width: 61%; height: auto; --x: 20%; --y: 2%; }    /* 이미지 2: 연어알일 때 */
+.make .l-wasabi { --x: 0%; --y: 0%; }
+.make .l-onion  { --x: 0%; --y: 0%; }
+
+/* 체크된 재료의 층만 보이게 */
+/* .make:has(체크됨) = 체크된 재료가 안에 있으면 → 그 재료의 층을 보임 */
+.make:has(#m-salmon:checked) .l-salmon,
+.make:has(#m-flatfish:checked) .l-flatfish,
+.make:has(#m-shrimp:checked) .l-shrimp,
+.make:has(#m-candy:checked) .l-candy,
+.make:has(#m-tuna:checked) .l-tuna,
+.make:has(#m-roe:checked) .l-roe,
+.make:has(#m-egg:checked) .l-egg,
+.make:has(#m-cucumber:checked) .l-cucumber,
+.make:has(#s-gim:checked) .l-gim,
+.make:has(#s-wasabi:checked) .l-wasabi,
+.make:has(#s-onion:checked) .l-onion {
+  opacity: 1;
+  transform: none;
+}
+
+.make:has(#s-gim:checked):has(#m-roe:checked) .l-gim {
+  opacity: 0;
+}
+
+.make:has(#s-gim:checked):has(#m-roe:checked) .l-gim-roe {
+  opacity: 1;
+  transform: none;
+}
+
+/* ===== 반짝이 ===== */
+.make .spark {
+  position: absolute;
+  font-size: 4vw;
+  color: #FFF6C8;
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.make .s1 { left: 22%; top: 12%; }
+.make .s2 { left: 76%; top: 8%; }
+.make .s3 { left: 12%; top: 58%; }
+.make .s4 { left: 86%; top: 52%; }
+.make .s5 { left: 60%; top: 86%; }
+
+/* ===== 완성 버튼 ===== */
+.make .btn {
+  position: relative;
+  z-index: 5;
+  margin: 1vh 0 2.5vh;
+  padding: 12px 48px;
+  background: var(--red);
+  color: var(--cream);
+  font-size: 20px;
+  font-weight: bold;
+  border-radius: 30px;
+  box-shadow: 0 6px 0 #B84A3E;
+  cursor: pointer;
+}
+
+.make .again {
+  display: none;                   /* 완성 전에는 숨김 */
+}
+
+/* ===== 완성 화면 (#done이 체크되면) ===== */
+#done:checked ~ .finish { display: none; }
+#done:checked ~ .again { display: block; }
+
+/* 재료 선택 칸은 흐려지고 클릭 안 됨 */
+#done:checked ~ .shelf,
+#done:checked ~ .table .side {
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+/* 도마는 사라지고, 황금 접시와 빛이 커지면서 나타남 */
+#done:checked ~ .table .board { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+#done:checked ~ .table .plate { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#done:checked ~ .table .glow { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* 초밥은 위로 올라가며 커짐 (scale 숫자가 클수록 큼) */
+#done:checked ~ .table .sushi { transform: translate(-50%, -56%) scale(1.6); }
+
+/* 반짝이는 조금 늦게 나타남 */
+#done:checked ~ .table .spark {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 0.5s;
+}

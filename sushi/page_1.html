@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KAITEN SUSHI - 회전초밥 아카이브</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- 1. 제목 -->
+  <header class="title-area">
+    <h1 class="title">回転寿司</h1>
+    <p class="subtitle">KAITEN SUSHI</p>
+  </header>
+
+  <!-- 2. 가로 레일 -->
+  <main class="rail">
+    <div class="track">
+
+      <!-- 초밥 7개 (원본) -->
+      <a class="sushi-slot" href="#tuna-popup">
+        <div class="image-box"><img src="img/tuna.png" alt="참치"></div>
+        <span class="sushi-name">참치</span>
+      </a>
+
+      <a class="sushi-slot" href="#salmon-popup">
+        <div class="image-box"><img src="img/salmon.png" alt="연어"></div>
+        <span class="sushi-name">연어</span>
+      </a>
+
+      <a class="sushi-slot" href="#salmon-rae-popup">
+        <div class="image-box"><img src="img/salmon_rae.png" alt="연어알"></div>
+        <span class="sushi-name">연어알</span>
+      </a>
+
+      <a class="sushi-slot" href="#egg-popup">
+        <div class="image-box"><img src="img/egg.png" alt="계란"></div>
+        <span class="sushi-name">계란</span>
+      </a>
+
+      <a class="sushi-slot" href="#shrimp-popup">
+        <div class="image-box"><img src="img/shrimp.png" alt="새우"></div>
+        <span class="sushi-name">새우</span>
+      </a>
+
+      <a class="sushi-slot" href="#flatfish-popup">
+        <div class="image-box"><img src="img/flatfish.png" alt="광어"></div>
+        <span class="sushi-name">광어</span>
+      </a>
+
+      <a class="sushi-slot" href="#futomaki-popup">
+        <div class="image-box"><img src="img/futomaki.png" alt="후토마키"></div>
+        <span class="sushi-name">후토마키</span>
+      </a>
+
+      <!-- 초밥 7개 (복사본): 원본과 똑같이 한 번 더. 끊김 없이 이어지게 하는 용도 -->
+      <a class="sushi-slot" href="#tuna-popup">
+        <div class="image-box"><img src="img/tuna.png" alt="참치"></div>
+        <span class="sushi-name">참치</span>
+      </a>
+
+      <a class="sushi-slot" href="#salmon-popup">
+        <div class="image-box"><img src="img/salmon.png" alt="연어"></div>
+        <span class="sushi-name">연어</span>
+      </a>
+
+      <a class="sushi-slot" href="#salmon-rae-popup">
+        <div class="image-box"><img src="img/salmon_rae.png" alt="연어알"></div>
+        <span class="sushi-name">연어알</span>
+      </a>
+
+      <a class="sushi-slot" href="#egg-popup">
+        <div class="image-box"><img src="img/egg.png" alt="계란"></div>
+        <span class="sushi-name">계란</span>
+      </a>
+
+      <a class="sushi-slot" href="#shrimp-popup">
+        <div class="image-box"><img src="img/shrimp.png" alt="새우"></div>
+        <span class="sushi-name">새우</span>
+      </a>
+
+      <a class="sushi-slot" href="#flatfish-popup">
+        <div class="image-box"><img src="img/flatfish.png" alt="광어"></div>
+        <span class="sushi-name">광어</span>
+      </a>
+
+      <a class="sushi-slot" href="#futomaki-popup">
+        <div class="image-box"><img src="img/futomaki.png" alt="후토마키"></div>
+        <span class="sushi-name">후토마키</span>
+      </a>
+
+    </div>
+  </main>
+
+  <p class="guide">click sushi!</p>
+
+  <a class="next-btn" href="page_2.html">START</a>
+
+  <!-- 4. 초밥 소개 팝업들 (평소에는 숨김, :target일 때만 보임) -->
+  <!-- 참치 소개 팝업 -->
+  <section class="popup" id="tuna-popup">
+    <div class="popup-box">
+      <div class="image-box popup-image"><img src="img/tuna.png" alt="참치"></div>
+      <h2 class="popup-title">참치 (まぐろ)</h2>
+      <p class="popup-text">
+        회전초밥에서 가장 대표적인 네타(재료)예요.
+        부위에 따라 붉은살, 중뱃살, 대뱃살로 나뉘어요.
+      </p>
+      <!-- 닫기: #로 돌아가면 :target이 풀려서 팝업이 사라진다 -->
+      <a class="popup-close" href="#">닫기</a>
+    </div>
+  </section>
+
+  <!-- 연어 소개 팝업 -->
+  <section class="popup" id="salmon-popup">
+    <div class="popup-box">
+      <div class="image-box popup-image"><img src="img/salmon.png" alt="연어"></div>
+      <h2 class="popup-title">연어 (サーモン)</h2>
+      <p class="popup-text">
+        부드러운 식감과 고소한 풍미로 남녀노소 모두에게 사랑받는 대표적인 초밥이에요.
+      </p>
+      <a class="popup-close" href="#">닫기</a>
+    </div>
+  </section>
+
+  <!-- 연어알 소개 팝업 -->
+  <section class="popup" id="salmon-rae-popup">
+    <div class="popup-box">
+      <div class="image-box popup-image"><img src="img/salmon_rae.png" alt="연어알"></div>
+      <h2 class="popup-title">연어알 (いくら)</h2>
+      <p class="popup-text">
+        톡톡 터지는 식감과 입안 가득 퍼지는 바다의 풍미가 매력적인 군함말이 초밥이에요.
+      </p>
+      <a class="popup-close" href="#">닫기</a>
+    </div>
+  </section>
+
+  <!-- 계란 소개 팝업 -->
+  <section class="popup" id="egg-popup">
+    <div class="popup-box">
+      <div class="image-box popup-image"><img src="img/egg.png" alt="계란"></div>
+      <h2 class="popup-title">계란 (たまご)</h2>
+      <p class="popup-text">
+        달콤하고 부드러운 일본식 계란말이를 얹은 초밥으로, 초밥집의 기본 솜씨를 가늠하는 메뉴예요.
+      </p>
+      <a class="popup-close" href="#">닫기</a>
+    </div>
+  </section>
+
+  <!-- 새우 소개 팝업 -->
+  <section class="popup" id="shrimp-popup">
+    <div class="popup-box">
+      <div class="image-box popup-image"><img src="img/shrimp.png" alt="새우"></div>
+      <h2 class="popup-title">새우 (えび)</h2>
+      <p class="popup-text">
+        탱글탱글하고 달큰한 살이 매력적인 초밥으로, 누구나 부담 없이 맛있게 즐길 수 있어요.
+      </p>
+      <a class="popup-close" href="#">닫기</a>
+    </div>
+  </section>
+
+  <!-- 광어 소개 팝업 -->
+  <section class="popup" id="flatfish-popup">
+    <div class="popup-box">
+      <div class="image-box popup-image"><img src="img/flatfish.png" alt="광어"></div>
+      <h2 class="popup-title">광어 (ひらめ)</h2>
+      <p class="popup-text">
+        쫄깃하고 담백한 맛이 일품인 대표 흰살생선 초밥으로, 깔끔하고 은은한 감칠맛이 특징이에요.
+      </p>
+      <a class="popup-close" href="#">닫기</a>
+    </div>
+  </section>
+
+  <!-- 후토마키 소개 팝업 -->
+  <section class="popup" id="futomaki-popup">
+    <div class="popup-box">
+      <div class="image-box popup-image"><img src="img/futomaki.png" alt="후토마키"></div>
+      <h2 class="popup-title">후토마키 (太巻き)</h2>
+      <p class="popup-text">
+        신선한 회와 계란, 다양한 채소를 큼직하게 말아 한입 가득 다채로운 맛을 즐기는 일본식 김밥이에요.
+      </p>
+      <a class="popup-close" href="#">닫기</a>
+    </div>
+  </section>
+
+</body>
+
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>회전초밥의 역사 - KAITEN SUSHI</title>
+  <!-- 폰트(fonts 폴더)는 style.css 의 @font-face 로 불러옴 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="hist kh">
+  <!-- 화면 전체가 무대(.stage).
+       .pg 5개가 연도별 장면이고, 화살표를 누르면 주소 끝이 #k2, #k3 ... 으로 바뀌면서(:target) 레일이 밀려 장면이 바뀜 -->
+  <main class="stage">
+
+    <!-- ===== 레일 (모든 장면이 같이 씀) ===== -->
+    <div class="rail">
+      <div class="belt"></div>
+      <div class="arcs"></div>      <!-- 곡선 칸막이 : 장면이 바뀌면 같이 밀림 -->
+      <div class="wood wood-t"></div>
+      <div class="wood wood-b"></div>
+    </div>
+
+    <!-- ===== 젓가락 ===== -->
+    <div class="chop">
+      <img class="stick stick-1" src="img/chopstick_1.svg" alt="">
+      <img class="stick stick-2" src="img/chopstick_2.svg" alt="">
+      <nav class="navi" aria-label="메뉴">
+        <a class="n-home" href="index.html">HOME</a>
+        <a class="n-kaiten" href="kaiten_history.html" aria-label="회전초밥의 역사">HISTORY</a>
+        <a class="n-sushi" href="sushi_history.html" aria-label="스시의 역사">HISTORY</a>
+        <a class="n-make" href="make.html">MAKE</a>
+      </nav>
+    </div>
+
+
+    <!-- ================= 1장 : 1958년 ================= -->
+    <section class="pg p1" id="k1">
+      <div class="mid">
+        <div class="ride">
+          <img class="bowl" src="img/hist/bowl_1.svg" alt="">
+          <!-- 건물 영역 : 파츠 사진 3장을 겹쳐 놓았고 1번부터 차례로 솟아남. 누르면(:focus) 바로 뒤의 말풍선이 나타남 -->
+          <div class="hit" tabindex="0" role="button" aria-label="1958년 설명 보기">
+            <img class="part n1" src="img/1958/1.webp" alt="">
+            <img class="part n2" src="img/1958/2.webp" alt="">
+            <img class="part n3" src="img/1958/3.webp" alt="">
+          </div>
+          <div class="talk">
+            <img src="img/hist/k_bubble.svg" alt="">
+            <h3>1958년</h3>
+            <p>시라이시 요시아키는 맥주 공장의 컨베이어 벨트에서<br>아이디어를 얻어, 오사카부 히가시오사카에 최초의<br>회전초밥집 ‘마와루 겐로쿠즈시’를 열었다.</p>
+          </div>
+        </div>
+      </div>
+      <a class="arrow go-r" href="#k2" aria-label="다음 연도로"><img src="img/hist/arrow.svg" alt=""></a>
+    </section>
+
+
+    <!-- ================= 2장 : 1970년 ================= -->
+    <section class="pg p2" id="k2">
+      <div class="mid">
+        <div class="ride">
+          <img class="bowl" src="img/hist/bowl_2.svg" alt="">
+          <div class="hit" tabindex="0" role="button" aria-label="1970년 설명 보기">
+            <img class="part n1" src="img/1970/1.webp" alt="">
+            <img class="part n2" src="img/1970/2.webp" alt="">
+            <img class="part n3" src="img/1970/3.webp" alt="">
+            <img class="part n4" src="img/1970/4.webp" alt="">
+            <img class="part n5" src="img/1970/5.webp" alt="">
+          </div>
+          <div class="talk">
+            <img src="img/hist/k_bubble.svg" alt="">
+            <h3>1970년</h3>
+            <p>겐로쿠즈시가 오사카에서 열린 일본만국박람회에 매<br>장을 열면서 회전초밥이 일본 전역에 알려졌다.</p>
+          </div>
+        </div>
+      </div>
+      <a class="arrow go-l" href="#k1" aria-label="이전 연도로"><img src="img/hist/arrow.svg" alt=""></a>
+      <a class="arrow go-r" href="#k3" aria-label="다음 연도로"><img src="img/hist/arrow.svg" alt=""></a>
+    </section>
+
+
+    <!-- ================= 3장 : 1993년 ================= -->
+    <section class="pg p3" id="k3">
+      <div class="mid">
+        <div class="ride">
+          <img class="bowl" src="img/hist/bowl_3.svg" alt="">
+          <div class="hit" tabindex="0" role="button" aria-label="1993년 설명 보기">
+            <img class="part n1" src="img/1993/1.webp" alt="">
+            <img class="part n2" src="img/1993/2.webp" alt="">
+            <img class="part n3" src="img/1993/3.webp" alt="">
+            <img class="part n4" src="img/1993/4.webp" alt="">
+          </div>
+          <div class="talk">
+            <img src="img/hist/k_bubble.svg" alt="">
+            <h3>1993년</h3>
+            <p>일본 회전초밥 체인 겐키스시가 하와이에 자사 첫 해외<br>매장을 열었다. 이후 싱가포르, 홍콩, 말레이시아에도<br>진출했다.</p>
+          </div>
+        </div>
+      </div>
+      <a class="arrow go-l" href="#k2" aria-label="이전 연도로"><img src="img/hist/arrow.svg" alt=""></a>
+      <a class="arrow go-r" href="#k4" aria-label="다음 연도로"><img src="img/hist/arrow.svg" alt=""></a>
+    </section>
+
+
+    <!-- ================= 4장 : 2023년 ================= -->
+    <section class="pg p4" id="k4">
+      <div class="mid">
+        <div class="ride">
+          <img class="bowl" src="img/hist/bowl_4.svg" alt="">
+          <div class="hit" tabindex="0" role="button" aria-label="2023년 설명 보기">
+            <img class="part n1" src="img/2023/1.webp" alt="">
+            <img class="part n2" src="img/2023/2.webp" alt="">
+            <img class="part n3" src="img/2023/3.webp" alt="">
+            <img class="part n4" src="img/2023/4.webp" alt="">
+          </div>
+          <div class="talk">
+            <img src="img/hist/k_bubble.svg" alt="">
+            <h3>2023년</h3>
+            <p>스시로는 일부 매장에 디지털 회전 레일 ‘디지로’를<br>시범 도입했다. 손님은 화면 위를 지나가는 초밥을<br>터치해 주문할 수 있게 되었다.</p>
+          </div>
+        </div>
+      </div>
+      <a class="arrow go-l" href="#k3" aria-label="이전 연도로"><img src="img/hist/arrow.svg" alt=""></a>
+      <a class="arrow go-r" href="#k5" aria-label="다음으로"><img src="img/hist/arrow.svg" alt=""></a>
+    </section>
+
+
+    <!-- ================= 5장 : 빈 황금 그릇 → 버튼을 누르면 만들기 페이지 ================= -->
+    <section class="pg p5" id="k5">
+      <div class="mid">
+        <div class="ride">
+          <img class="bowl" src="img/hist/bowl_5.svg" alt="">
+          <a class="pill" href="make.html">나만의 초밥 만들러 가기!</a>
+          <img class="star st-a" src="img/hist/k_star_1.svg" alt="">
+          <img class="star st-b" src="img/hist/k_star_2.svg" alt="">
+          <img class="star st-c" src="img/hist/k_star_3.svg" alt="">
+        </div>
+      </div>
+      <a class="arrow go-l" href="#k4" aria-label="이전 연도로"><img src="img/hist/arrow.svg" alt=""></a>
+    </section>
+
+  </main>
+
+</body>
+
+</html>

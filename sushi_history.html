@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>스시의 역사 - KAITEN SUSHI</title>
+  <!-- 폰트(fonts 폴더)는 style.css 의 @font-face 로 불러옴 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="hist sh">
+  <!-- 화면 전체가 무대(.stage).
+       .pg 5개가 시대별 장면이고, 화살표를 누르면 주소 끝이 #s2, #s3 ... 으로 바뀌면서(:target) 장면이 바뀜.
+       천막(.noren)은 장면마다 하나씩 들어 있고, 자기 장면 차례가 되면 내려왔다 올라간다 -->
+  <main class="stage">
+
+    <!-- ===== 오른쪽 나무판 5개 (시대 이름) : 장면이 바뀌면 한 칸씩 밀림 ===== -->
+    <div class="boards">
+      <div class="board b1"><span>무</span><span>로</span><span>마</span><span>치</span></div>
+      <div class="board b2"><span>에</span><span>도</span></div>
+      <div class="board b3"><span>메</span><span>이</span><span>지</span></div>
+      <div class="board b4"><span>현</span><span>대</span></div>
+      <div class="board b5"><span>?</span><span>?</span></div>
+    </div>
+
+    <!-- ===== 가게 소품 (모든 장면이 같이 씀) : 카운터, 간장병, 접시 더미, 레일, 젓가락 ===== -->
+    <div class="bottom">
+      <div class="counter"></div>
+      <img class="soy" src="img/soy.svg" alt="">
+      <div class="dish"></div>
+      <div class="stack">
+        <img class="st-1" src="img/stack_1.svg" alt="">
+        <img class="st-2" src="img/stack_2.svg" alt="">
+        <img class="st-3" src="img/stack_3.svg" alt="">
+        <img class="st-4" src="img/stack_4.svg" alt="">
+        <img class="st-5" src="img/stack_5.svg" alt="">
+        <img class="st-6" src="img/stack_6.svg" alt="">
+        <img class="st-7" src="img/stack_7.svg" alt="">
+      </div>
+      <div class="rail"><div class="track"></div></div>
+    </div>
+    <div class="chop">
+      <img class="stick stick-1" src="img/chopstick_1.svg" alt="">
+      <img class="stick stick-2" src="img/chopstick_2.svg" alt="">
+      <nav class="navi" aria-label="메뉴">
+        <a class="n-home" href="index.html">HOME</a>
+        <a class="n-kaiten" href="kaiten_history.html" aria-label="회전초밥의 역사">HISTORY</a>
+        <a class="n-sushi" href="sushi_history.html" aria-label="스시의 역사">HISTORY</a>
+        <a class="n-make" href="make.html">MAKE</a>
+      </nav>
+    </div>
+
+
+    <!-- ================= 1장 : 무로마치 ================= -->
+    <section class="pg p1" id="s1">
+      <div class="mid">
+        <!-- 손님을 누르면(:focus) 바로 뒤의 말풍선(.talk)이 나타남 -->
+        <div class="man m1" tabindex="0"><img src="img/hist/girl_1.webp" alt="무로마치 시대 손님"></div>
+        <div class="talk t1">
+          <img src="img/hist/s_bubble_1.svg" alt="">
+          <p>내가 살던 시대에는 틀에 밥을 깔고 그 위에<br>다양한 발효 생선을 넣은 후 꽉 눌러 판화처럼<br>만드는 하코즈시(<span class="jp">箱寿司</span>)를 먹었어.</p>
+        </div>
+        <div class="ride">
+          <img class="plate" src="img/hist/s_plate_1.svg" alt="">
+          <img class="i1" src="img/history/hakosushi.webp" alt="하코즈시">
+        </div>
+      </div>
+      <a class="arrow go-r" href="#s2" aria-label="다음 시대로"><img src="img/hist/arrow.svg" alt=""></a>
+      <div class="noren"><img src="img/noren.webp" alt=""></div>
+    </section>
+
+
+    <!-- ================= 2장 : 에도 ================= -->
+    <section class="pg p2" id="s2">
+      <div class="mid">
+        <div class="man m2" tabindex="0"><img src="img/hist/girl_2.webp" alt="에도 시대 손님"></div>
+        <div class="talk t2">
+          <img src="img/hist/s_bubble_2.svg" alt="">
+          <p>내가 살던 시대에는 식초로 간한 밥을 손으로 쥐고,<br>그 위에 생선 한 점을 얹은 니기리스시(<span class="jp">握り寿</span><br><span class="jp">司</span>)를 먹었어. 참치를 얹은 초밥도 그 무렵부터<br>인기를 끌었지.</p>
+        </div>
+        <div class="ride">
+          <img class="plate" src="img/hist/s_plate_2.svg" alt="">
+          <img class="i2" src="img/history/nigirisushi.webp" alt="니기리스시">
+        </div>
+      </div>
+      <a class="arrow go-l" href="#s1" aria-label="이전 시대로"><img src="img/hist/arrow.svg" alt=""></a>
+      <a class="arrow go-r" href="#s3" aria-label="다음 시대로"><img src="img/hist/arrow.svg" alt=""></a>
+      <div class="noren"><img src="img/noren.webp" alt=""></div>
+    </section>
+
+
+    <!-- ================= 3장 : 메이지 ================= -->
+    <section class="pg p3" id="s3">
+      <div class="mid">
+        <div class="man m3" tabindex="0"><img src="img/hist/girl_3.webp" alt="메이지 시대 손님"></div>
+        <div class="talk t3">
+          <img src="img/hist/s_bubble_3.svg" alt="">
+          <p>내가 살던 에도에서는 밥 위에 올릴 생선을 재료마다<br>다르게 손질했어. 전어나 고등어는 식초에 절이고,<br>붕장어는 익혀서 올렸지. 이 초밥은 에도마에스시<br>(<span class="jp">江戸前寿司</span>)라고 불러</p>
+        </div>
+        <div class="ride">
+          <img class="plate" src="img/hist/s_plate_3.svg" alt="">
+          <img class="i3" src="img/history/edomaesushi.webp" alt="에도마에스시">
+        </div>
+      </div>
+      <a class="arrow go-l" href="#s2" aria-label="이전 시대로"><img src="img/hist/arrow.svg" alt=""></a>
+      <a class="arrow go-r" href="#s4" aria-label="다음 시대로"><img src="img/hist/arrow.svg" alt=""></a>
+      <div class="noren"><img src="img/noren.webp" alt=""></div>
+    </section>
+
+
+    <!-- ================= 4장 : 현대 ================= -->
+    <section class="pg p4" id="s4">
+      <div class="mid">
+        <div class="man m4" tabindex="0"><img src="img/hist/girl_4.webp" alt="현대 손님"></div>
+        <div class="talk t4">
+          <img src="img/hist/s_bubble_1.svg" alt="">
+          <p>내가 사는 시대에는 회전초밥집에서 레일을<br>따라 돌아오는 초밥을 골라 먹을 수 있어.<br>슈퍼마켓에서도 쉽게 살 수 있어서 평소에도<br>자주 만나는 음식이야.</p>
+        </div>
+        <div class="ride">
+          <img class="plate" src="img/hist/s_plate_4.svg" alt="">
+          <img class="i4" src="img/history/sushi.webp" alt="초밥">
+        </div>
+      </div>
+      <a class="arrow go-l" href="#s3" aria-label="이전 시대로"><img src="img/hist/arrow.svg" alt=""></a>
+      <a class="arrow go-r" href="#s5" aria-label="다음 시대로"><img src="img/hist/arrow.svg" alt=""></a>
+      <div class="noren"><img src="img/noren.webp" alt=""></div>
+    </section>
+
+
+    <!-- ================= 5장 : 미래 (??) → 황금 그릇의 버튼을 누르면 만들기 페이지 ================= -->
+    <section class="pg p5" id="s5">
+      <div class="mid">
+        <div class="man m5" tabindex="0"><img src="img/hist/girl_5.webp" alt="미래의 손님"></div>
+        <div class="talk t5">
+          <img src="img/hist/s_bubble_5.svg" alt="">
+          <p>내가 먹게 될 스시는 뭘까? 주인장이 직접 만들어줘!</p>
+        </div>
+        <div class="ride">
+          <img class="gold" src="img/hist/s_gold.svg" alt="">
+          <a class="pill" href="make.html">나만의 초밥 만들러 가기!</a>
+          <img class="star st-a" src="img/hist/s_star_1.svg" alt="">
+          <img class="star st-b" src="img/hist/s_star_2.svg" alt="">
+          <img class="star st-c" src="img/hist/s_star_3.svg" alt="">
+        </div>
+      </div>
+      <a class="arrow go-l" href="#s4" aria-label="이전 시대로"><img src="img/hist/arrow.svg" alt=""></a>
+      <div class="noren"><img src="img/noren.webp" alt=""></div>
+    </section>
+
+  </main>
+
+</body>
+
+</html>

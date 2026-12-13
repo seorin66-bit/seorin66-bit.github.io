@@ -1,0 +1,1869 @@
+/* =====================================================================
+   style.css  -  KAITEN SUSHI (회전초밥 아카이브)
+   html 파일 5개가 이 css 파일 하나를 같이 쓴다.
+
+   [목차]
+     0. 기본 설정 ........ 폰트, 색, 크기 단위(--u)
+     1. 공통 부품 ........ 젓가락 메뉴, 천막
+     2. index.html ....... 메인 (회전하는 레일, 초밥 소개 팝업)
+     3. history_selection.html ... 역사 선택
+     4. sushi_history.html ....... 스시의 역사 (5장 슬라이드)
+     5. kaiten_history.html ...... 회전초밥의 역사 (5장 슬라이드)
+     6. make.html ........ 나만의 초밥 만들기
+     7. 반응형 ........... 세로로 긴 화면
+
+   [페이지 구분]
+     <body class="..."> 의 클래스로 페이지를 구분해서, 다른 페이지에 영향이 없게 했다.
+       index              -> .home
+       history_selection  -> .hist .sel
+       sushi_history      -> .hist .sh
+       kaiten_history     -> .hist .kh
+       make               -> .hist .mk
+
+   [크기 단위 --u]
+     디자인(피그마)은 1920 x 1080 기준이다.
+     --u = 디자인의 1px 이 화면에서 차지하는 크기
+     그래서 calc(300*var(--u)) 는 "디자인에서 300px" 이라는 뜻이다.
+     브라우저 창이 작아지면 --u 도 같이 작아져서, 모든 것이 같은 비율로 줄어든다.
+     (PC 화면 크기가 달라도 모양이 그대로 = 반응형)
+
+   [JS 없이 클릭으로 바꾸는 방법]
+     :target  주소 끝의 #이름 과 같은 id 를 가진 요소   -> 팝업 열기, 장면 바꾸기
+     :checked 체크된 radio / checkbox (label 을 누르면 체크됨) -> 초밥 만들기
+     :focus   클릭해서 선택된 요소                       -> 손님을 누르면 말풍선
+   ===================================================================== */
+
+
+/* =====================================================
+   0. 기본 설정
+   ===================================================== */
+
+/* 폰트 파일은 fonts 폴더에 있다 */
+@font-face{font-family:"Memoment Kkukkukk";src:url(fonts/MemomentKkukkukk.woff2) format("woff2")}
+@font-face{font-family:"Potta One";src:url(fonts/PottaOne-Regular.woff2) format("woff2")}
+@font-face{font-family:"Otomanopee One";src:url(fonts/OtomanopeeOne-Regular.woff2) format("woff2")}
+@font-face{font-family:"Baloo Tammudu 2";src:url(fonts/BalooTammudu2-VF.woff2) format("woff2");font-weight:400 800}   /* 굵기 400~800 을 다 쓸 수 있는 폰트 */
+@font-face{font-family:"Mochiy Pop One";src:url(fonts/MochiyPopOne-Regular.woff2) format("woff2")}
+@font-face{font-family:"Pinyon Script";src:url(fonts/PinyonScript-Regular.woff2) format("woff2")}
+
+:root{
+  /* 색 : 자주 쓰는 색에 이름을 붙여 두고 var(--이름) 으로 꺼내 쓴다 */
+  --bg:#fff8ef;       /* 배경(크림) */
+  --brown:#796655;    /* 카운터, 재료 선반 */
+  --belt:#eeecec;     /* 레일 바닥 */
+  --wood:#e0bb9b;     /* 레일 테두리, 메뉴판 */
+  --ink:#43382f;      /* 글자색 */
+  --red:#f47769;      /* 팝업 카드 그림자 */
+  --coral:#ec7161;    /* 마우스를 올렸을 때, 고른 재료 표시 */
+  --yellow:#f6c85f;
+  --floor:#fddfad;    /* 만들기 페이지 바닥 */
+  --dark:#56483b;     /* 재료 칸 */
+  --pale:#b2947b;     /* 재료 칸 안쪽 */
+
+  /* --u : 디자인 1px 의 화면 크기. 가로 기준(화면너비/1920)과 세로 기준(화면높이/1080) 중 더 작은 쪽을 쓴다 */
+  --u:min(calc(100vw / 1920), calc(100vh / 1080));
+
+  /* --nw : 천막 그림의 가로 길이 (화면보다 조금 넓게) */
+  --nw:max(calc(100vw + 126*var(--u)), calc(100vw * 1.06));
+}
+
+* {
+  box-sizing:border-box;     /* padding, border 를 width 안에 포함해서 계산 */
+}
+
+body{
+  margin:0;
+  height:100vh;
+  overflow:hidden;           /* 화면 안에 다 들어오므로 스크롤바를 없앰 */
+  background:var(--bg);
+  font-family:"Memoment Kkukkukk", sans-serif;
+}
+
+a{color:inherit;text-decoration:none}
+img{display:block}
+
+/* 화면 전체 = 무대(.stage). 그 안의 요소들은 left, top 좌표로 직접 배치한다 */
+.stage{
+  position:relative;
+  width:100%;
+  height:100vh;
+  overflow:hidden;
+  background:var(--bg);
+}
+
+/* 아래 상자들 안에 든 것은 전부 position:absolute (left, top 으로 위치를 정함) */
+.stage > *,
+.pg > *,
+.mid > *,
+.ride > *,
+.bottom > *,
+.stack > *,
+.rail > *,
+.boards > *,
+.talk > *,
+.hit > *,
+.bowl > *,
+.chop > *{position:absolute}
+
+/* 그림만 있는 상자는 마우스를 가로막지 않게 해서, 그 뒤의 손님·버튼을 누를 수 있게 한다 (index 제외) */
+.hist .bottom,
+.hist .boards,
+.hist .rail{pointer-events:none}
+
+
+/* =====================================================
+   1. 공통 부품 (5개 페이지가 같이 씀)
+   ===================================================== */
+
+/* ---------- 젓가락 메뉴 ----------
+   화면 아래 가운데의 젓가락 = '닫힌 메뉴'.
+   마우스를 올리면 젓가락이 벌어지고, 오른쪽에 메뉴 4개(.navi)가 나타난다 */
+.chop{
+  left:calc(50% - 149*var(--u));
+  width:calc(298*var(--u));
+  height:calc(70*var(--u));
+  z-index:7;
+  pointer-events:none;
+}
+.home .chop{top:calc(984*var(--u))}
+.hist .chop{top:calc(100% - 96*var(--u))}
+
+/* 마우스가 닿는 영역은 젓가락 높이만큼만 */
+.chop::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:calc(21*var(--u));
+  width:calc(298*var(--u));
+  height:calc(40*var(--u));
+  pointer-events:auto;
+}
+
+.stick{
+  position:absolute;
+  left:calc(0.065*var(--u));
+  width:calc(298*var(--u));
+  height:calc(9.973*var(--u));
+  transition:transform .5s ease;
+}
+.stick-1{top:calc(26.613*var(--u));transform:rotate(1deg)}       /* 닫힌 모양 */
+.stick-2{top:calc(41.613*var(--u));transform:rotate(-1deg)}
+
+.chop:hover .stick-1{transform:translate(calc(-0.565*var(--u)), calc(-8.5*var(--u))) rotate(-7deg)}     /* 벌어진 모양 */
+.chop:hover .stick-2{transform:translate(calc(0.065*var(--u)), calc(-0.35*var(--u))) rotate(7deg)}
+
+/* 메뉴 4개 : 평소에는 숨어 있다가 젓가락에 마우스를 올리면 나타난다 */
+.navi{
+  left:calc(298*var(--u));                      /* 젓가락 오른쪽 끝에 붙임 */
+  top:calc(-9*var(--u));
+  width:calc(780*var(--u));
+  height:calc(87*var(--u));
+  opacity:0;
+  pointer-events:none;
+  transform:translateX(calc(-24*var(--u)));
+  transition:opacity .3s .2s, transform .3s .2s;    /* 닫힐 때는 0.2초 기다렸다가 사라짐 */
+}
+.chop:hover .navi{
+  opacity:1;
+  transform:none;
+  pointer-events:auto;                          /* 열려 있을 때만 누를 수 있음 */
+  transition-delay:.12s;
+}
+
+.navi a{
+  position:absolute;
+  display:block;
+  font-size:calc(32*var(--u));
+  line-height:calc(37*var(--u));
+  white-space:nowrap;
+  color:#000;
+  transition:color .2s;
+}
+.navi a:hover{color:var(--coral)}
+.navi a::after{                                  /* 글자보다 조금 넓게 눌리는 영역 */
+  content:"";
+  position:absolute;
+  left:calc(-12*var(--u));
+  right:calc(-12*var(--u));
+  top:calc(-12*var(--u));
+  bottom:calc(-12*var(--u));
+}
+
+.n-home{left:calc(95*var(--u));top:calc(25*var(--u));width:calc(77*var(--u));height:calc(37*var(--u))}
+.n-make{left:calc(660*var(--u));top:calc(25*var(--u));width:calc(75*var(--u));height:calc(37*var(--u))}
+
+/* HISTORY 두 개 : 글자 앞에 아이콘이 붙어 있다 (가게 = 회전초밥, 물고기 = 스시) */
+.n-kaiten{
+  left:calc(229*var(--u));
+  top:calc(22*var(--u));
+  width:calc(159*var(--u));
+  height:calc(40*var(--u));
+  padding:calc(3*var(--u)) 0 0 calc(45*var(--u));
+}
+.n-sushi{
+  left:calc(445*var(--u));
+  top:calc(25*var(--u));
+  width:calc(158*var(--u));
+  height:calc(37*var(--u));
+  padding-left:calc(44*var(--u));
+}
+.n-kaiten::before,
+.n-sushi::before{content:"";position:absolute;left:0;background-size:100% 100%}
+.n-kaiten::before{top:0;width:calc(40*var(--u));height:calc(40*var(--u));background-image:url(img/menu/store.svg)}
+.n-sushi::before{top:calc(2*var(--u));width:calc(34*var(--u));height:calc(30*var(--u));background-image:url(img/menu/fish.svg)}
+.n-kaiten:hover::before{background-image:url(img/menu/store_on.svg)}      /* 마우스를 올리면 색이 바뀐 아이콘 */
+.n-sushi:hover::before{background-image:url(img/menu/fish_on.svg)}
+
+
+/* ---------- 천막 (맨 위에 걸린 천) ----------
+   바깥 상자(.noren)가 넘치는 부분을 잘라 주고, 안의 그림은 가운데에 맞춘다.
+   left, top 은 페이지마다 다르게 정한다 */
+.noren{
+  width:calc(100% + 126*var(--u));
+  height:calc(520*var(--u));
+  overflow:hidden;
+  transform-origin:0 0;
+  pointer-events:none;
+}
+.noren img{
+  position:absolute;
+  left:50%;
+  margin-left:calc(var(--nw) / -2);
+  bottom:calc(var(--nw) * -0.0792);
+  width:var(--nw);
+  height:auto;
+}
+
+
+/* ---------- 가게 소품 : 카운터, 간장병, 작은 그릇, 쌓아 둔 접시, 레일 (index 와 스시의 역사 페이지가 같이 씀) ---------- */
+
+/* 아래 그룹 : 맨 아래가 화면 맨 아래에 닿게 한다 */
+.home .bottom,
+.sh .bottom{left:0;top:calc(100% - 1080*var(--u));width:100%;height:calc(1080*var(--u))}
+.sh .bottom{z-index:2}
+
+.home .counter,
+.sh .counter{
+  left:0;
+  top:calc(606*var(--u));
+  width:100%;
+  height:calc(131*var(--u));
+  background:var(--brown);
+}
+
+.home .soy,
+.sh .soy{left:calc(13*var(--u));top:calc(468*var(--u));width:calc(119*var(--u));height:calc(186*var(--u))}
+
+/* 작은 회색 그릇 : 그릇 몸통 + ::after 로 만든 받침 */
+.home .dish,
+.sh .dish{
+  left:calc(135*var(--u));
+  top:calc(578*var(--u));
+  width:calc(110.588*var(--u));
+  height:calc(25.882*var(--u));
+  border-radius:calc(5*var(--u)) calc(5*var(--u)) calc(50*var(--u)) calc(50*var(--u));
+  background:#d9d9d9;
+}
+.home .dish::after,
+.sh .dish::after{
+  content:"";
+  position:absolute;
+  left:calc(19.29*var(--u));
+  top:calc(19.76*var(--u));
+  width:calc(72.471*var(--u));
+  height:calc(12.235*var(--u));
+  border-radius:calc(5*var(--u)) calc(5*var(--u)) calc(50*var(--u)) calc(50*var(--u));
+  background:#d9d9d9;
+}
+
+/* 오른쪽 쌓아 둔 접시 (이미지 7장. 아래에 적은 것이 위에 겹침) */
+.home .stack,
+.sh .stack{left:calc(100% - 1920*var(--u));top:0;width:calc(1920*var(--u));height:calc(1080*var(--u))}
+.home .st-1,.sh .st-1{
+  left:calc(1741.935*var(--u));
+  top:calc(486.569*var(--u));
+  width:calc(156.27*var(--u));
+  height:calc(24.29*var(--u));
+  transform:rotate(-9.38deg);
+}
+.home .st-2,.sh .st-2{
+  left:calc(1702.129*var(--u));
+  top:calc(504.133*var(--u));
+  width:calc(175*var(--u));
+  height:calc(21*var(--u));
+  transform:rotate(0.74deg);
+}
+.home .st-3,.sh .st-3{
+  left:calc(1716.22*var(--u));
+  top:calc(518.997*var(--u));
+  width:calc(175*var(--u));
+  height:calc(21*var(--u));
+  transform:rotate(-1.33deg);
+}
+.home .st-4,.sh .st-4{left:calc(1716*var(--u));top:calc(535*var(--u));width:calc(175*var(--u));height:calc(21*var(--u))}
+.home .st-5,.sh .st-5{left:calc(1708*var(--u));top:calc(551*var(--u));width:calc(175*var(--u));height:calc(21*var(--u))}
+.home .st-6,.sh .st-6{left:calc(1720*var(--u));top:calc(567*var(--u));width:calc(175*var(--u));height:calc(21*var(--u))}
+.home .st-7,.sh .st-7{left:calc(1702*var(--u));top:calc(584*var(--u));width:calc(175*var(--u));height:calc(26*var(--u))}
+
+/* 레일 : 회색 바닥 + ::before(위 나무 테두리) + ::after(아래 나무 테두리) */
+.home .rail,
+.sh .rail{
+  left:0;
+  top:calc(683*var(--u));
+  width:100%;
+  height:calc(273*var(--u));
+  background:var(--belt);
+}
+.home .rail::before,
+.home .rail::after,
+.sh .rail::before,
+.sh .rail::after{
+  content:"";
+  position:absolute;
+  left:0;
+  width:100%;
+  background:var(--wood);
+}
+.home .rail::before,
+.sh .rail::before{top:0;height:calc(24*var(--u))}
+.home .rail::after,
+.sh .rail::after{top:calc(222*var(--u));height:calc(48*var(--u))}
+
+
+/* =====================================================
+   2. index.html (메인)
+   ===================================================== */
+
+.home{
+  /* --cu : 팝업 카드 전용 크기. 작은 화면에서도 글씨가 너무 작아지지 않게 최소 크기를 정해 둠 */
+  --cu:max(var(--u), min(0.64px, calc(100vw / 800), calc(100vh / 520)));
+
+  --time:30s;      /* 레일이 한 바퀴(초밥 7개) 도는 시간. 숫자가 클수록 느림 */
+}
+
+/* ----- 위쪽 : 메뉴판 3개, 큰 글씨 ----- */
+
+/* 오른쪽 메뉴판 3개 (글자는 위에서 아래로 한 글자씩). 윗부분은 천막 뒤에 가려지므로 그 부분은 빼고 만들었다 */
+.home .menu{
+  top:calc(226*var(--u));
+  width:calc(80*var(--u));
+  height:calc(187*var(--u));
+  padding-top:calc(8*var(--u));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  border-radius:0 0 calc(12*var(--u)) calc(12*var(--u));
+  background:var(--wood);
+  color:var(--ink);
+  font-family:"Otomanopee One","Yu Gothic","Meiryo",sans-serif;
+  font-size:calc(30*var(--u));
+}
+.home .menu span{display:block;line-height:calc(43.44*var(--u));margin-bottom:calc(-6*var(--u))}
+/* 메뉴판 위치 : 화면 오른쪽 끝에서 얼마나 떨어져 있는지 (1920 - 디자인 x 좌표) */
+.home .menu-1{left:calc(100% - 264*var(--u))}
+.home .menu-2{left:calc(100% - 158*var(--u))}
+.home .menu-3{left:calc(100% - 52*var(--u))}
+
+/* 가운데 큰 글씨 (천막이 올라오는 동안 같이 나타남) */
+.home .title{
+  left:0;
+  top:calc(178*var(--u) + (100% - 1080*var(--u)) / 2);     /* 화면이 세로로 길면 남는 공간의 가운데로 내려옴 */
+  width:100%;
+  margin:0;
+  text-align:center;
+  white-space:nowrap;
+  color:#000;
+  font-family:"Potta One","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  font-weight:400;
+  font-size:calc(250*var(--u));
+  animation:fade-in 1.4s .3s ease-out both;
+}
+@keyframes fade-in{
+  from{opacity:0}
+  to{opacity:1}
+}
+
+
+/* ----- 레일 : .rail 은 가만히 있는 바닥, .track 은 그 위에서 오른쪽으로 계속 움직이는 띠 ----- */
+.home .track{
+  left:0;
+  top:0;
+  width:calc(6762*var(--u));                       /* 한 칸(483) x 14칸 */
+  height:calc(273*var(--u));
+  display:flex;
+  background:url(img/rail_arcs.svg) calc(-25*var(--u)) calc(24*var(--u)) / calc(483*var(--u)) calc(198*var(--u)) repeat-x;     /* 곡선 칸막이 */
+  animation:move-right var(--time) linear infinite;
+}
+
+/* 띠를 -50% -> 0 으로 옮기면 오른쪽으로 흘러간다.
+   초밥 7개를 두 번 적어 놨기 때문에 -50% 와 0 의 모습이 똑같아서 끊기지 않는다 */
+@keyframes move-right{
+  from{transform:translateX(-50%)}
+  to{transform:translateX(0)}
+}
+
+/* 접시 하나가 놓이는 칸 */
+.home .slot{position:relative;flex:none;width:calc(483*var(--u));height:calc(273*var(--u))}
+
+/* 접시 그림(256 x 192)을 배경으로 깔고, 그 위에 초밥 이미지를 올린다 */
+.home .plate{
+  position:absolute;
+  left:calc(124*var(--u));
+  top:calc(12*var(--u));
+  width:calc(256*var(--u));
+  height:calc(192*var(--u));
+  background-size:100% 100%;
+  transition:transform .35s cubic-bezier(.34, 1.56, .64, 1);   /* 살짝 튕기듯 커지는 움직임 */
+}
+.home .plate img{
+  position:absolute;
+  left:calc(28*var(--u));
+  top:calc(3*var(--u));
+  width:calc(200*var(--u));
+  height:calc(150*var(--u));
+  object-fit:contain;
+}
+
+/* 접시 색 4가지 */
+.home .c1{background-image:url(img/plate_1.svg)}
+.home .c2{background-image:url(img/plate_2.svg)}
+.home .c3{background-image:url(img/plate_3.svg)}
+.home .c4{background-image:url(img/plate_4.svg)}
+
+/* 마우스를 올린 접시만 커진다 */
+.home .plate:hover{transform:scale(1.12)}
+
+/* 접시에 마우스를 올리거나 팝업이 열려 있는 동안은 레일을 멈춘다.
+   :has(조건) = "안에 그 조건에 맞는 것이 있는 상자". 팝업을 닫으면 조건이 사라져서 레일이 다시 움직인다 */
+.home .stage:has(.plate:hover) .track,
+.home .stage:has(.info:target) .track{animation-play-state:paused}
+
+
+/* ----- 젓가락(START 링크) : 마우스를 올리면 START 글자가 나타난다. 젓가락 모양은 위의 공통 부품 ----- */
+.home .chopsticks{
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  pointer-events:auto;
+}
+
+.home .start{
+  position:absolute;
+  left:calc(235*var(--u));
+  top:calc(19.5*var(--u));
+  width:calc(85*var(--u));
+  height:calc(50*var(--u));
+  white-space:nowrap;
+  color:var(--coral);
+  font-family:"Baloo Tammudu 2","Arial Rounded MT Bold",sans-serif;
+  font-weight:800;
+  font-size:calc(30*var(--u));
+  line-height:calc(50*var(--u));
+  opacity:0;                         /* 평소에는 투명 */
+  transition:opacity .4s;
+  pointer-events:none;
+}
+.home .chop:hover .start{opacity:1}
+
+
+/* ----- 맨 위 천막 : 처음에 아래에서 시작해서 제자리로 올라온다 ----- */
+.home .noren{
+  left:calc(-63*var(--u));
+  top:calc(-286*var(--u));
+  z-index:20;
+  animation:noren-up 1.4s .3s ease-out both;
+}
+@keyframes noren-up{
+  from{transform:translate(calc(-40*var(--u)), calc(133*var(--u))) scale(1.0249)}
+  to{transform:translate(0, 0) scale(1)}
+}
+
+
+/* ----- 초밥 설명 팝업 ----- */
+
+/* 평소에는 숨김. 접시를 누르면 주소 끝에 #tuna-popup 같은 이름이 붙고, 그 id 를 가진 팝업만 :target 이 되어 나타난다 */
+.home .info{
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  display:none;
+  background:rgba(0, 0, 0, .35);       /* 뒤를 어둡게 */
+  z-index:50;
+}
+.home .info:target{display:block}
+
+/* 크림색 카드. 뒤에 보이는 빨간 카드는 box-shadow 로 만든 것 */
+.home .card{
+  position:absolute;
+  left:calc(50% - 375*var(--cu));      /* 화면 가운데 */
+  top:calc(50% - 222*var(--cu));
+  width:calc(750*var(--cu));
+  height:calc(444*var(--cu));
+  border-radius:calc(50*var(--cu));
+  background:var(--bg);
+  box-shadow:calc(-20*var(--cu)) calc(18*var(--cu)) 0 0 var(--red), calc(-20*var(--cu)) calc(18*var(--cu)) 0 calc(3*var(--cu)) var(--bg);
+}
+.home .info-name,
+.home .info-jp,
+.home .info-text,
+.home .info-img,
+.home .close{position:absolute}
+
+.home .info-name{
+  left:calc(35*var(--cu));
+  top:calc(53*var(--cu));
+  width:calc(309*var(--cu));
+  height:calc(118*var(--cu));
+  margin:0;
+  white-space:nowrap;
+  color:var(--ink);
+  font-size:calc(72*var(--cu));
+  line-height:calc(118*var(--cu));
+}
+.home .info-jp{
+  left:calc(35*var(--cu));
+  top:calc(178*var(--cu));
+  width:calc(150*var(--cu));
+  height:calc(30*var(--cu));
+  margin:0;
+  border-radius:calc(15*var(--cu));
+  background:var(--red);
+  color:var(--bg);
+  font-size:calc(18*var(--cu));
+  line-height:calc(30*var(--cu));
+  text-align:center;
+}
+.home .info-text{
+  left:calc(35*var(--cu));
+  top:calc(227*var(--cu));
+  width:calc(420*var(--cu));
+  height:calc(188*var(--cu));
+  margin:0;
+  color:var(--ink);
+  font-size:calc(22*var(--cu));
+  line-height:1.6;
+}
+.home .info-img{left:calc(494*var(--cu));top:calc(240*var(--cu));width:calc(338*var(--cu));height:calc(249*var(--cu));object-fit:contain;transform:rotate(-13.85deg)}     /* 오른쪽 아래로 살짝 삐져나온 기울어진 초밥 */
+
+/* X 버튼 : href="#" 라서 누르면 :target 이 사라져 팝업이 닫힌다 */
+.home .close{
+  left:calc(683*var(--cu));
+  top:calc(28*var(--cu));
+  width:calc(35*var(--cu));
+  height:calc(35*var(--cu));
+  border-radius:calc(7*var(--cu));
+  background:var(--brown);
+  color:var(--bg);
+  font-family:"Mochiy Pop One","Malgun Gothic",sans-serif;
+  font-size:calc(24*var(--cu));
+  line-height:calc(35*var(--cu));
+  text-align:center;
+}
+
+
+/* =====================================================
+   3~5 공통 : 역사 페이지 3개(.hist)가 같이 쓰는 부품
+   ===================================================== */
+
+/* 오른쪽·왼쪽 화살표 버튼 (88 x 88). 이미지는 오른쪽 화살표 하나만 있고, 왼쪽은 뒤집어서 쓴다 */
+.hist .arrow{
+  width:calc(88*var(--u));
+  height:calc(88*var(--u));
+  z-index:5;
+  pointer-events:auto;
+  opacity:var(--on);               /* --on : 지금 장이면 1(보임), 아니면 0(안 보임) */
+  transition:opacity .3s;
+}
+.hist .go-l{left:0}
+.hist .go-r{left:calc(100% - 88*var(--u))}
+.hist .arrow img{width:100%;height:100%;transition:transform .25s}
+.hist .go-l img{transform:scaleX(-1)}
+.hist .go-r:hover img{transform:translateX(calc(8*var(--u)))}                 /* 마우스를 올리면 가려는 쪽으로 살짝 */
+.hist .go-l:hover img{transform:scaleX(-1) translateX(calc(8*var(--u)))}
+
+/* 둥근 알약 버튼 : 아래 그림자를 box-shadow 로 만들었고, 마우스를 올리면 그림자 자리로 내려앉는다 */
+.hist .pill{
+  --sh:var(--yellow);                         /* 그림자 색 */
+  width:calc(373*var(--u));
+  height:calc(99*var(--u));
+  padding-top:calc(35*var(--u));
+  border-radius:calc(50*var(--u));
+  background:#ffedc5;
+  box-shadow:calc(-3*var(--u)) calc(8*var(--u)) 0 var(--sh);
+  color:var(--coral);
+  font-size:calc(32*var(--u));
+  line-height:calc(37*var(--u));
+  text-align:center;
+  white-space:nowrap;
+  pointer-events:auto;
+  transition:transform .2s, box-shadow .2s;
+}
+.hist a:hover .pill,
+.hist a.pill:hover{
+  transform:translate(calc(-3*var(--u)), calc(8*var(--u)));
+  box-shadow:0 0 0 var(--sh);
+}
+
+/* 말풍선 안의 그림 / 별 */
+.hist .talk img{left:0;top:0;width:100%;height:100%}
+.hist .star{pointer-events:none}
+
+/* 천막 위치 (모양은 위의 공통 .noren) */
+.hist .noren{left:calc(-81*var(--u));top:calc(-371*var(--u))}
+
+
+/* =====================================================
+   3. history_selection.html (역사 선택)
+   ===================================================== */
+
+/* 레일 : 가로로 긴 회색 띠 + 위아래 나무 띠 + 곡선 칸막이 (회전초밥의 역사 페이지도 같이 씀) */
+.sel .rail,
+.kh .rail{left:0;top:calc(50% - 540*var(--u));width:100%;height:calc(1080*var(--u))}
+
+.sel .belt,
+.kh .belt{
+  left:0;
+  top:calc(326*var(--u));
+  width:100%;
+  height:calc(520*var(--u));
+  background:var(--belt);
+}
+
+/* 곡선 칸막이 : 호 1개짜리 이미지(arc_tile.svg)를 가로로 반복해서 깐다 */
+.sel .arcs,
+.kh .arcs{
+  left:0;
+  top:calc(326*var(--u));
+  width:100%;
+  height:calc(520*var(--u));
+  background:url(img/hist/arc_tile.svg) calc(-34.04*var(--u)) 0 / calc(306.9533*var(--u)) calc(520*var(--u)) repeat-x;
+}
+
+.sel .wood,
+.kh .wood{left:0;width:100%;background:var(--wood)}
+.sel .wood-t,
+.kh .wood-t{top:calc(234*var(--u));height:calc(92*var(--u))}
+.sel .wood-b,
+.kh .wood-b{top:calc(758*var(--u));height:calc(91*var(--u))}
+
+/* 가운데 묶음 : 디자인 좌표(1920 x 1080)를 그대로 쓰고 화면 가운데에 놓는다 */
+.sel .mid,
+.kh .mid{left:calc(50% - 960*var(--u));top:calc(50% - 540*var(--u));width:calc(1920*var(--u));height:calc(1080*var(--u))}
+
+/* 그릇 두 개. 그릇(이미지) + 그 위의 알약 버튼이 한 덩어리 링크 */
+.sel .bowl{
+  display:block;
+  transition:transform .3s cubic-bezier(.34, 1.56, .64, 1);
+  animation:slide-in 1.5s cubic-bezier(.2, .7, .2, 1);          /* 페이지가 열리면 레일을 타고 들어옴 */
+}
+.sel .bowl:hover{transform:translateY(calc(-10*var(--u)))}
+.sel .bowl-a{left:calc(350*var(--u));top:calc(374*var(--u));width:calc(460.515*var(--u));height:calc(345.386*var(--u))}
+.sel .bowl-b{left:calc(1082*var(--u));top:calc(350*var(--u));width:calc(488.075*var(--u));height:calc(366.056*var(--u))}
+.sel .bowl img{width:100%;height:100%}
+
+/* 버튼 위치는 그릇 안에서의 좌표 */
+.sel .bowl-a .pill{
+  left:calc(45*var(--u));
+  top:calc(96*var(--u));
+  --sh:var(--red);
+  background:#fad6d2;
+  padding-top:calc(34*var(--u));
+}
+.sel .bowl-b .pill{left:calc(59*var(--u));top:calc(120*var(--u));padding-top:calc(34*var(--u))}
+
+.sel .arcs{animation:arcs-in 1.5s cubic-bezier(.2, .7, .2, 1)}
+
+/* 오른쪽 밖에서 한 칸(호 5개) 밀려 들어오는 움직임. 그릇과 호가 같은 거리를 같은 속도로 움직인다 */
+@keyframes slide-in{
+  from{transform:translateX(calc(1534.77*var(--u)))}
+}
+@keyframes arcs-in{
+  from{background-position-x:calc(-34.04*var(--u) + 1534.77*var(--u))}
+}
+
+
+/* =====================================================
+   4. sushi_history.html (스시의 역사)
+   한 파일 안에 5장(#s1 ~ #s5)이 들어 있고, 주소 끝의 #s2 같은 값(:target)으로 지금 장을 정한다.
+   --i : 지금 몇 번째 장인지 (0 ~ 4)      --n : 이 요소가 몇 번째 장의 것인지 (0 ~ 4)
+   (--n - --i) 만큼 옆으로 밀어 두기 때문에, --i 가 바뀌면 손님·접시·레일이 자연스럽게 밀려 나가고 들어온다
+   ===================================================== */
+
+.sh .stage{--i:0}
+.sh .stage:has(#s2:target){--i:1}      /* :has(#s2:target) = "안에 :target 이 된 #s2 가 있으면" */
+.sh .stage:has(#s3:target){--i:2}
+.sh .stage:has(#s4:target){--i:3}
+.sh .stage:has(#s5:target){--i:4}
+
+/* 한 장 = 화면 전체. 지금 장이 아니면 보이지 않는다 (사라질 때만 1.95초 늦게 -> 밀려 나가는 동안은 보임) */
+.sh .pg,
+.kh .pg{
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  --on:0;                                /* 0 : 지금 장이 아님 / 1 : 지금 장 */
+  visibility:hidden;
+  pointer-events:none;
+}
+.sh .pg{transition:visibility 0s 1.95s}
+.kh .pg{transition:visibility 0s 1.2s}
+.p1{--n:0}
+.p2{--n:1}
+.p3{--n:2}
+.p4{--n:3}
+.p5{--n:4}
+
+/* 지금 보여 줄 장 : 주소가 #s2 처럼 이 장을 가리킬 때. 아무 주소도 없으면 1장 */
+.sh .pg:target,
+.sh .stage:not(:has(:target)) .p1,
+.kh .pg:target,
+.kh .stage:not(:has(:target)) .p1{
+  --on:1;
+  visibility:visible;
+  transition-delay:0s;
+}
+
+/* 가운데 묶음 (손님, 말풍선, 접시) : 화면 아래에 붙는다 */
+.sh .mid{left:calc(50% - 960*var(--u));top:calc(100% - 1080*var(--u));width:calc(1920*var(--u));height:calc(1080*var(--u))}
+
+
+/* ----- 천막 ----- */
+
+/* 천막은 장(.pg)마다 하나씩 있다. 평소에는 맨 위에 걸려 있고(손님 머리 뒤),
+   내 차례가 되면(:target) 한 번 살짝 올라갔다가 -> 내려와서 손님을 가리고 -> 그 사이 손님이 바뀌고 -> 다시 올라가서 제자리로 돌아온다.
+   내려와 있는 동안만 손님 '앞'(z-index 9)에 있고, 올라간 뒤에는 다시 손님 '뒤'(0)로 간다 */
+.sh .noren{z-index:0;visibility:hidden}              /* 내 차례가 아닌 장의 천막은 숨김 */
+.sh .pg:target .noren,
+.sh .stage:not(:has(:target)) .p1 .noren{visibility:visible}   /* 지금 장(주소가 가리키는 장, 처음엔 1장)의 천막만 보임 */
+
+.sh .pg:target .noren{animation:noren-swap 2.8s both}
+.sh .stage:not(:has(:target)) .p1 .noren{animation:noren-intro 2.4s .3s both}
+
+/* 장이 바뀔 때 : 제자리 -> 살짝 위 -> 내려옴 -> 머묾 -> 위로 -> 제자리 */
+@keyframes noren-swap{
+  0%{transform:none;z-index:0;animation-timing-function:ease-out}
+  12.5%{transform:translate(0, calc(-110*var(--u)));z-index:0;animation-timing-function:ease-in-out}
+  13%{z-index:9}
+  34%{transform:translate(calc(-22*var(--u)), calc(218*var(--u) + 100vh - 1080*var(--u))) scale(1.0249);z-index:9}
+  61%{transform:translate(calc(-22*var(--u)), calc(218*var(--u) + 100vh - 1080*var(--u))) scale(1.0249);z-index:9;animation-timing-function:ease-in-out}
+  82%{transform:translate(0, calc(-110*var(--u)));z-index:9;animation-timing-function:ease-out}
+  82.5%{z-index:0}
+  100%{transform:none;z-index:0}
+}
+/* 처음 열었을 때 : 내려와 있다가 -> 위로 -> 제자리 */
+@keyframes noren-intro{
+  0%{transform:translate(calc(-22*var(--u)), calc(218*var(--u) + 100vh - 1080*var(--u))) scale(1.0249);z-index:9;animation-timing-function:ease-in-out}
+  50%{transform:translate(0, calc(-110*var(--u)));z-index:9;animation-timing-function:ease-out}
+  50.5%{z-index:0}
+  100%{transform:none;z-index:0}
+}
+
+
+/* ----- 손님 ----- */
+
+.sh .man{
+  z-index:1;
+  overflow:hidden;
+  outline:none;
+  cursor:pointer;
+  pointer-events:auto;
+  opacity:var(--on);
+  transform:translateX(calc((var(--n) - var(--i)) * 900*var(--u)));
+  transition:transform 1s ease-in-out .85s, opacity .6s ease-in-out .85s;
+}
+.sh .man img{position:absolute}
+
+/* 손님마다 보이는 영역과 그림의 자리 (피그마 값) */
+.sh .m1{left:calc(605*var(--u));top:calc(53*var(--u));width:calc(748*var(--u));height:calc(841*var(--u))}
+.sh .m1 img{left:0;top:0;width:100%;height:100%}
+.sh .m2{left:calc(685*var(--u));top:calc(74*var(--u));width:calc(549*var(--u));height:calc(633*var(--u))}
+.sh .m2 img{left:-22.55%;top:-3.72%;width:153.98%;height:150.22%}
+.sh .m3{left:calc(521*var(--u));top:calc(48*var(--u));width:calc(878*var(--u));height:calc(617*var(--u))}
+.sh .m3 img{left:0;top:0;width:100%;height:160.2%}
+.sh .m4{left:calc(557*var(--u));top:calc(63*var(--u));width:calc(812*var(--u));height:calc(607*var(--u))}
+.sh .m4 img{left:0;top:0;width:100%;height:151.53%}
+.sh .m5{left:calc(568*var(--u));top:calc(63*var(--u));width:calc(778*var(--u));height:calc(591*var(--u))}
+.sh .m5 img{left:0;top:0;width:100%;height:120.26%}
+
+
+/* ----- 말풍선 : 손님을 누르면(:focus) 바로 옆 말풍선(+)이 나타난다 ----- */
+
+.sh .talk{
+  z-index:6;
+  opacity:0;
+  transform:scale(.6);
+  transform-origin:85% 100%;               /* 말풍선 꼬리 쪽에서 커짐 */
+  transition:opacity .2s, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  pointer-events:none;
+}
+.sh .man:focus + .talk{opacity:1;transform:none}
+
+.sh .talk img{transform:scaleX(-1)}         /* 피그마에서 가로로 뒤집어 쓴 말풍선 */
+.sh .talk p{
+  margin:0;
+  white-space:nowrap;
+  color:#4e4e4e;
+  font-size:calc(32*var(--u));
+  line-height:1.48;
+}
+.sh .jp{font-family:"Potta One","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;line-height:0}   /* 일본어 글자 (줄 간격이 늘어나지 않게) */
+
+.sh .t1{left:calc(132*var(--u));top:calc(89*var(--u));width:calc(600*var(--u));height:calc(324.108*var(--u))}
+.sh .t1 p{left:calc(50*var(--u));top:calc(72*var(--u))}
+.sh .t2{left:calc(66*var(--u));top:calc(89*var(--u));width:calc(666*var(--u));height:calc(324.108*var(--u))}
+.sh .t2 p{left:calc(56*var(--u));top:calc(47*var(--u))}
+.sh .t3{left:calc(46*var(--u));top:calc(89*var(--u));width:calc(659*var(--u));height:calc(324.108*var(--u))}
+.sh .t3 p{left:calc(40*var(--u));top:calc(49*var(--u))}
+.sh .t4{left:calc(73*var(--u));top:calc(89*var(--u));width:calc(600*var(--u));height:calc(324.108*var(--u))}
+.sh .t4 p{left:calc(50*var(--u));top:calc(47*var(--u))}
+.sh .t5{left:calc(45*var(--u));top:calc(192*var(--u));width:calc(674*var(--u));height:calc(157.108*var(--u))}
+.sh .t5 p{left:calc(49*var(--u));top:calc(33*var(--u));color:#000}
+
+
+/* ----- 접시 (레일 위). 레일의 호와 같은 거리(호 5개 = 805)만큼 같이 밀린다 ----- */
+
+.sh .ride{
+  left:0;
+  top:0;
+  width:calc(1920*var(--u));
+  height:calc(1080*var(--u));
+  z-index:3;
+  opacity:var(--on);
+  transform:translateX(calc((var(--n) - var(--i)) * 805*var(--u)));
+  transition:transform 1s ease-in-out .85s, opacity .6s ease-in-out .85s;
+}
+.sh .plate{left:calc(832*var(--u));top:calc(695*var(--u));width:calc(256*var(--u));height:calc(192*var(--u))}
+.sh .p4 .plate{left:calc(833*var(--u))}
+.sh .gold{left:calc(824*var(--u));top:calc(692.3*var(--u));width:calc(265.1*var(--u));height:calc(196.9*var(--u))}
+
+/* 접시 위의 초밥 */
+.sh .i1{left:calc(843*var(--u));top:calc(646*var(--u));width:calc(233*var(--u));height:calc(233*var(--u))}
+.sh .i2{left:calc(875*var(--u));top:calc(683*var(--u));width:calc(169*var(--u));height:calc(169*var(--u))}
+.sh .i3{
+  left:calc(868.3*var(--u));
+  top:calc(676.3*var(--u));
+  width:calc(185.9*var(--u));
+  height:calc(185.9*var(--u));
+  transform:rotate(-2.71deg);
+}
+.sh .i4{left:calc(872*var(--u));top:calc(713*var(--u));width:calc(176*var(--u));height:calc(117*var(--u))}
+
+/* 5장 : 황금 그릇 위의 버튼(-> 만들기 페이지)과 반짝이 별 */
+.sh .pill{left:calc(772*var(--u));top:calc(724*var(--u))}
+.sh .st-a{left:calc(761.88*var(--u));top:calc(774.45*var(--u));width:calc(69.2374*var(--u));height:calc(76.0899*var(--u))}
+.sh .st-b{left:calc(1073.13*var(--u));top:calc(681.07*var(--u));width:calc(49.7405*var(--u));height:calc(51.8612*var(--u))}
+.sh .st-c{left:calc(1055.74*var(--u));top:calc(720.59*var(--u));width:calc(27.5084*var(--u));height:calc(27.824*var(--u))}
+
+/* 천막이 다 올라간 뒤에 팝! 하고 나타난다 */
+.sh .pg:target .pill,
+.sh .pg:target .star{animation:pop .5s cubic-bezier(.34, 1.56, .64, 1) 2.5s backwards}
+.sh .pg:target .st-b{animation-delay:2.7s}
+.sh .pg:target .st-c{animation-delay:2.9s}
+@keyframes pop{
+  from{opacity:0;transform:scale(.4)}
+  to{opacity:1;transform:none}
+}
+
+/* 화살표 : 화면 아래쪽 레일 끝. 장이 바뀌면 천막이 올라올 때쯤 늦게 나타난다 */
+.sh .arrow{top:calc(100% - 318*var(--u))}
+.sh .pg:target .arrow{animation:arrow-in .4s 1.6s backwards}
+@keyframes arrow-in{
+  from{opacity:0}
+}
+
+
+/* ----- 오른쪽 나무판 5개 : 시대 이름. 장이 바뀌면 한 칸씩 왼쪽으로 밀리고 지나간 판은 사라진다 ----- */
+
+.sh .boards{
+  left:calc(100% - 1920*var(--u));
+  top:calc(100% - 1080*var(--u));
+  width:calc(1920*var(--u));
+  height:calc(1080*var(--u));
+  z-index:1;
+}
+.sh .board{
+  left:calc(1656*var(--u));
+  top:calc(178*var(--u));
+  width:calc(80*var(--u));
+  height:calc(235*var(--u));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border-radius:calc(12*var(--u));
+  background:var(--wood);
+  color:var(--ink);
+  font-size:calc(30*var(--u));
+  line-height:calc(40.2*var(--u));
+  transform:translateX(calc((var(--n) - var(--i)) * 106*var(--u)));
+  opacity:clamp(0, calc(var(--n) - var(--i) + 1), 1);          /* 0 ~ 1 사이로 자름. 지나간 판(--n 이 --i 보다 작음)은 0 -> 사라짐 */
+  transition:transform 1s ease-in-out .85s, opacity .6s ease-in-out .85s, color .4s .85s;
+}
+.sh .b1{--n:0}
+.sh .b2{--n:1}
+.sh .b3{--n:2}
+.sh .b4{--n:3}
+.sh .b5{--n:4}
+.sh .board span{display:block}
+
+/* 지금 시대의 판만 빨간 글씨 */
+.sh .stage:not(:has(:target)) .b1,
+.sh .stage:has(#s1:target) .b1,
+.sh .stage:has(#s2:target) .b2,
+.sh .stage:has(#s3:target) .b3,
+.sh .stage:has(#s4:target) .b4,
+.sh .stage:has(#s5:target) .b5{color:#ef4a38}
+
+
+/* ----- 레일의 곡선 칸막이 : 장이 바뀔 때 접시와 같은 거리(805)만큼 같이 밀린다 ----- */
+.sh .track{
+  left:0;
+  top:0;
+  width:100%;
+  height:calc(273*var(--u));
+  background:url(img/rail_arcs.svg) calc(-25*var(--u) - var(--i) * 805*var(--u)) calc(24*var(--u)) / calc(483*var(--u)) calc(198*var(--u)) repeat-x;
+  transition:background-position 1s ease-in-out .85s;
+}
+
+
+/* =====================================================
+   5. kaiten_history.html (회전초밥의 역사)
+   스시의 역사 페이지와 같은 방식(#k1 ~ #k5, --i, --n). 한 칸 = 호 5개 = 1534.77
+   (.pg, .p1~.p5 처럼 장을 바꾸는 기본 규칙은 위의 4번과 같이 쓴다)
+   ===================================================== */
+
+.kh .stage{--i:0}
+.kh .stage:has(#k2:target){--i:1}
+.kh .stage:has(#k3:target){--i:2}
+.kh .stage:has(#k4:target){--i:3}
+.kh .stage:has(#k5:target){--i:4}
+
+/* 레일 : 장이 바뀌면 곡선 칸막이가 한 칸 밀리고, 2장부터는 아래 나무 띠가 9px 올라가 있다 (피그마 그대로) */
+.kh .arcs{
+  background-position:calc(-34.04*var(--u) - var(--i) * 1534.77*var(--u)) 0;
+  transition:background-position 1.1s ease-in-out;
+}
+.kh .wood-b{
+  top:calc(758*var(--u) - min(1, var(--i)) * 9*var(--u));
+  transition:top 1.1s ease-in-out;
+}
+
+
+/* ----- 그릇 + 건물 (한 덩어리로 레일을 타고 밀린다) ----- */
+
+.kh .ride{
+  left:0;
+  top:0;
+  width:calc(1920*var(--u));
+  height:calc(1080*var(--u));
+  z-index:3;
+  opacity:var(--on);
+  transform:translateX(calc((var(--n) - var(--i)) * 1534.77*var(--u)));
+  transition:transform 1.1s ease-in-out, opacity .7s ease-in-out;
+}
+.kh .bowl{left:calc(716*var(--u));top:calc(350*var(--u));width:calc(488.075*var(--u));height:calc(366.056*var(--u))}
+.kh .p5 .bowl{left:calc(713.78*var(--u));top:calc(349*var(--u));width:calc(494.219*var(--u));height:calc(367.056*var(--u))}
+
+/* 건물 이미지 영역 : 여기를 누르면(:focus) 말풍선이 나온다. 파츠 사진은 전부 같은 크기라 겹쳐 놓으면 건물이 된다 */
+.kh .hit{outline:none;cursor:pointer;pointer-events:auto}
+.kh .p1 .hit{left:calc(770*var(--u));top:calc(326*var(--u));width:calc(380*var(--u));height:calc(276*var(--u))}
+.kh .p2 .hit{left:calc(760*var(--u));top:calc(215*var(--u));width:calc(419*var(--u));height:calc(419*var(--u))}
+.kh .p3 .hit{left:calc(751*var(--u));top:calc(225*var(--u));width:calc(417*var(--u));height:calc(417*var(--u))}
+.kh .p4 .hit{left:calc(733*var(--u));top:calc(267*var(--u));width:calc(471*var(--u));height:calc(377*var(--u))}
+.kh .part{left:0;top:0;width:100%;height:auto}
+
+/* 파츠가 1번부터 차례로 아래에서 솟아오른다 (--k : 몇 번째 파츠인지). 그릇이 자리를 잡은 뒤에 시작 */
+.kh .n1{--k:0}
+.kh .n2{--k:1}
+.kh .n3{--k:2}
+.kh .n4{--k:3}
+.kh .n5{--k:4}
+.kh .pg:target .part{animation:sprout .9s cubic-bezier(.2, .8, .3, 1) calc(1.25s + var(--k) * .55s) both}
+.kh .stage:not(:has(:target)) .p1 .part{animation:sprout .9s cubic-bezier(.2, .8, .3, 1) calc(.7s + var(--k) * .55s) both}
+
+@keyframes sprout{
+  0%{opacity:0;transform:translateY(calc(110*var(--u))) scale(.92)}
+  45%{opacity:1}
+  75%{transform:translateY(calc(-14*var(--u))) scale(1.01)}
+  100%{opacity:1;transform:none}
+}
+
+
+/* ----- 말풍선 (건물을 누르면 나타남) ----- */
+
+.kh .talk{
+  left:calc(1162*var(--u));
+  top:calc(44*var(--u));
+  width:calc(698*var(--u));
+  height:calc(370.108*var(--u));
+  z-index:6;
+  opacity:0;
+  transform:scale(.6);
+  transform-origin:15% 100%;               /* 말풍선 꼬리 쪽에서 커짐 */
+  transition:opacity .2s, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  pointer-events:none;
+}
+.kh .hit:focus + .talk{opacity:1;transform:none}
+
+.kh .talk h3{
+  left:calc(54*var(--u));
+  top:calc(56*var(--u));
+  margin:0;
+  color:#000;
+  font-size:calc(64*var(--u));
+  font-weight:400;
+  line-height:calc(74*var(--u));
+  white-space:nowrap;
+}
+.kh .talk p{
+  left:calc(54*var(--u));
+  top:calc(138*var(--u));
+  margin:0;
+  color:#4e4e4e;
+  font-size:calc(32*var(--u));
+  line-height:1.48;
+  white-space:nowrap;
+}
+.kh .p2 .talk p{top:calc(181*var(--u))}                   /* 두 줄이라 아래로 내려 가운데 */
+
+
+/* ----- 마지막 장 : 황금 그릇 위의 버튼(-> 만들기 페이지)과 반짝이 별 ----- */
+
+.kh .pill{left:calc(775*var(--u));top:calc(459*var(--u))}
+.kh .st-a{left:calc(625.71*var(--u));top:calc(477.73*var(--u));width:calc(148.579*var(--u));height:calc(175.54*var(--u))}
+.kh .st-b{left:calc(1097.29*var(--u));top:calc(297.83*var(--u));width:calc(112.418*var(--u));height:calc(126.344*var(--u))}
+.kh .st-c{left:calc(1080*var(--u));top:calc(402.18*var(--u));width:calc(65.995*var(--u));height:calc(74.649*var(--u))}
+
+.kh .pg:target .pill,
+.kh .pg:target .star{animation:pop .5s cubic-bezier(.34, 1.56, .64, 1) 1.3s backwards}
+.kh .pg:target .st-b{animation-delay:1.5s}
+.kh .pg:target .st-c{animation-delay:1.7s}
+
+/* 화살표 : 레일 가운데 높이. 장이 바뀌면 천막(건물)이 자리를 잡을 때쯤 늦게 나타난다 */
+.kh .arrow{top:calc(50% - 44*var(--u))}
+.kh .pg:target .arrow{animation:arrow-in .4s 1.1s backwards}
+
+
+
+/* =====================================================
+   6. make.html (나만의 초밥 만들기) - 피그마 make 프레임 (1920 x 1080)
+   - 숫자는 전부 디자인 px.  calc(숫자*var(--u)) = 디자인의 그 px
+   - 모양이 바뀌는 것(재료 고르기, 완성)은 체크 칸(input) + label 로만 만든다 (JS 없음)
+     label 을 누르면 연결된 input 이 체크되고(:checked), 체크된 것에 따라 보이는 그림이 달라진다
+   ===================================================== */
+
+.mk{
+  --cw:1920;                                          /* 그림이 놓이는 가로 폭 (디자인 px) */
+  --ex:calc((100vw - var(--cw) * var(--u)) / 2);      /* 화면이 가로로 더 길 때 그림 양옆에 남는 길이 */
+  --dl:656;                                           /* 완성 화면의 노란 접시 위치 (왼쪽, 디자인 px) */
+  --dt:314;                                           /* 노란 접시 위치 (위쪽) */
+  --sy:-250;                                          /* 완성했을 때 초밥이 접시 위로 올라가는 길이 */
+}
+
+/* form 은 묶어 주는 역할만 한다 (화면에는 상자를 만들지 않음) */
+.mk .form{display:contents}
+
+/* 체크 칸(input)은 화면에 안 보이게 (누르는 건 label) */
+.mk input{
+  position:absolute;
+  left:0;
+  top:0;
+  width:1px;
+  height:1px;
+  margin:0;
+  opacity:0;
+  pointer-events:none;
+}
+
+/* 1920 x 1080 짜리 그림판 : 화면 가운데, 위쪽에 붙임.
+   z-index:1 = 안쪽 z-index(완성 화면의 5~10)가 아래쪽 젓가락 메뉴(7) 위로 올라오지 않게 한 겹으로 묶음 */
+.mk .mid{
+  position:absolute;
+  left:calc(50% - var(--cw) * var(--u) / 2);
+  top:0;
+  width:calc(var(--cw) * var(--u));
+  height:calc(1080*var(--u));
+  z-index:1;
+}
+
+
+/* ---------- 6-1. 오른쪽 위 메뉴판 3개 (천막 뒤에 반쯤 가려짐) ---------- */
+.mk .tab{
+  top:calc(52*var(--u));
+  width:calc(75*var(--u));
+  height:calc(191*var(--u));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  border-radius:calc(12*var(--u));
+  background:var(--wood);
+  color:var(--ink);
+  font-family:"Otomanopee One","Yu Gothic","Meiryo",sans-serif;
+  font-size:calc(30*var(--u));
+}
+.mk .tab p{margin:0 0 calc(-6*var(--u));line-height:calc(43.44*var(--u))}
+.mk .tab p:last-child{margin-bottom:0}
+.mk .tab-1{left:calc(1662*var(--u));padding-top:calc(30.62*var(--u))}
+.mk .tab-2{left:calc(1762*var(--u));padding-top:calc(34.34*var(--u))}
+.mk .tab-3{left:calc(1862*var(--u));padding-top:calc(34.34*var(--u))}
+
+/* 천막 : 공통 .noren 을 쓰고 위치만 이 페이지 값 */
+.mk .noren{left:calc(-1 * var(--ex) - 83*var(--u));top:calc(-354*var(--u));width:calc(100vw + 126*var(--u))}
+
+
+/* ---------- 6-2. 손님 3명 ---------- */
+.mk .man-c{left:calc(733*var(--u));top:calc(35*var(--u));width:calc(422*var(--u));height:calc(422*var(--u))}
+.mk .man-r{left:calc(1343*var(--u));top:calc(64*var(--u));width:calc(394*var(--u));height:calc(394*var(--u))}
+.mk .man-l{left:calc(203*var(--u));top:calc(60*var(--u));width:calc(379*var(--u));height:calc(379*var(--u))}
+
+
+/* ---------- 6-3. 바닥 + 도마 ---------- */
+.mk .floor{
+  left:calc(-1 * var(--ex));
+  top:calc(612*var(--u));
+  width:100vw;
+  height:calc(341*var(--u));
+  background:var(--floor);
+}
+
+.mk .board-shadow,
+.mk .board{left:calc(470*var(--u));width:calc(977.317*var(--u));height:calc(261.351*var(--u))}
+.mk .board-shadow{top:calc(648.66*var(--u))}
+.mk .board{top:calc(634.94*var(--u))}
+
+/* 도마 손잡이 구멍 : 기울어진 둥근 네모 2개 (바깥 갈색, 안쪽 바닥색) */
+.mk .hole{border-radius:calc(26*var(--u));transform:rotate(9.72deg) skewX(-22.51deg) scaleY(.92)}
+.mk .hole-1{
+  left:calc(636.8*var(--u));
+  top:calc(699.5*var(--u));
+  width:calc(58.762*var(--u));
+  height:calc(100.361*var(--u));
+  background:var(--brown);
+}
+.mk .hole-2{
+  left:calc(647.53*var(--u));
+  top:calc(705.33*var(--u));
+  width:calc(46.452*var(--u));
+  height:calc(95.047*var(--u));
+  background:var(--floor);
+}
+
+
+/* ---------- 6-4. 도마 옆 나무판 4개 ---------- */
+.mk .plank-s{top:calc(632.2*var(--u));width:calc(364*var(--u));height:calc(126.903*var(--u))}
+.mk .plank-l{top:calc(780.71*var(--u));width:calc(531*var(--u));height:calc(124.159*var(--u))}
+.mk .plank-lt{left:calc(257*var(--u))}
+.mk .plank-lb{left:calc(-24*var(--u))}
+.mk .plank-rt{left:calc(1298*var(--u));transform:scaleX(-1)}      /* 오른쪽은 왼쪽 그림을 좌우로 뒤집음 */
+.mk .plank-rb{left:calc(1412*var(--u));transform:scaleX(-1)}
+
+
+/* ---------- 6-5. 재료 선반 ---------- */
+.mk .rail{
+  left:calc(-1 * var(--ex));
+  top:calc(379*var(--u));
+  width:100vw;
+  height:calc(28*var(--u));
+  background:var(--wood);
+}
+.mk .band{
+  left:calc(-1 * var(--ex));
+  top:calc(407*var(--u));
+  width:100vw;
+  height:calc(194*var(--u));
+  background:var(--brown);
+}
+
+/* 주 재료 칸 : 어두운 갈색 칸(.pick) 안에 밝은 갈색 바닥(.in)과 재료 사진(.part) */
+.mk .pick{
+  top:calc(422*var(--u));
+  width:calc(196*var(--u));
+  height:calc(164*var(--u));
+  border-radius:calc(20*var(--u));
+  background:var(--dark);
+}
+.mk .pick > *,
+.mk .face > *{position:absolute}
+.mk .face{
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  cursor:pointer;
+}
+.mk .in{
+  left:calc(20*var(--u));
+  top:calc(13*var(--u));
+  width:calc(155*var(--u));
+  height:calc(139*var(--u));
+  border-radius:calc(20*var(--u));
+  background:var(--pale);
+  transition:box-shadow .2s;
+}
+.mk .part{left:calc(24*var(--u));width:calc(147*var(--u));overflow:hidden}
+.mk .part img{position:absolute;max-width:none}
+
+/* 칸 위치 (왼쪽부터 218씩) */
+.mk .p-salmon{left:calc(78*var(--u))}
+.mk .p-flatfish{left:calc(296*var(--u))}
+.mk .p-shrimp{left:calc(514*var(--u))}
+.mk .p-tuna{left:calc(732*var(--u))}
+.mk .p-egg{left:calc(950*var(--u))}
+.mk .p-roe{left:calc(1168*var(--u))}
+.mk .p-cucumber{left:calc(1386*var(--u))}
+.mk .p-candy{left:calc(1604*var(--u))}
+
+/* 사진 자르는 법 : 상자(.part)의 위치·크기 + 안쪽 이미지의 크기·위치 (피그마 값) */
+.mk .p-salmon .part{top:calc(28*var(--u));height:calc(108*var(--u))}
+.mk .p-salmon img{width:168.48%;height:128.02%;left:-22.45%;top:-14.84%}
+.mk .p-flatfish .part{top:calc(23*var(--u));height:calc(111*var(--u))}
+.mk .p-flatfish img{width:171.63%;height:114.91%;left:-39.03%;top:4.45%}
+.mk .p-shrimp .part{top:calc(20*var(--u));height:calc(119*var(--u))}
+.mk .p-shrimp img{width:166.41%;height:96.78%;left:-23.98%;top:3.22%}
+.mk .p-tuna .part{top:calc(29*var(--u));height:calc(106*var(--u));width:calc(148*var(--u))}
+.mk .p-tuna img{width:166.15%;height:99.32%;left:-33.51%;top:1.32%}
+.mk .p-egg .part{top:calc(11*var(--u));height:calc(125*var(--u))}
+.mk .p-egg img{width:161.95%;height:102.09%;left:-30.09%;top:-2.09%}
+.mk .p-roe .part{top:calc(36*var(--u));height:calc(94*var(--u))}
+.mk .p-roe img{width:143.88%;height:90.35%;left:-24.24%;top:5.98%}
+.mk .p-cucumber .part{top:calc(22*var(--u));height:calc(120*var(--u))}
+.mk .p-cucumber img{width:201.6%;height:136.99%;left:-30.42%;top:-18.06%}
+.mk .p-candy .part{top:calc(24*var(--u));height:calc(121*var(--u))}
+.mk .p-candy img{width:180.47%;height:105.96%;left:-34.44%;top:-4.97%}
+
+/* 마우스를 올리면 노란 테두리, 고르면 빨간 테두리 (피그마에는 없는, 기능에 꼭 필요한 표시) */
+.mk .pick:hover .in{box-shadow:0 0 0 calc(4*var(--u)) var(--yellow)}
+.mk .pick input:checked + .face .in{box-shadow:0 0 0 calc(5*var(--u)) var(--coral)}
+
+/* 이미 고른 칸을 다시 누르면 선택이 풀리도록, 투명 label(.undo)이 칸 전체를 덮는다 (고른 칸에서만 나타남) */
+.mk .undo{
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  display:none;
+  cursor:pointer;
+}
+.mk .pick input:checked ~ .undo{display:block}
+
+
+/* ---------- 6-6. 가게 소품 (작은 그릇, 간장병, 쌓아 둔 접시) ---------- */
+.mk .dish,
+.mk .dish-in{border-radius:calc(5*var(--u)) calc(5*var(--u)) calc(50*var(--u)) calc(50*var(--u));background:#d9d9d9}
+.mk .dish{left:calc(112.08*var(--u));top:calc(354.53*var(--u));width:calc(87.995*var(--u));height:calc(20.595*var(--u))}
+.mk .dish-in{left:calc(127.43*var(--u));top:calc(370.25*var(--u));width:calc(57.665*var(--u));height:calc(9.736*var(--u))}
+
+.mk .soy{left:calc(15*var(--u));top:calc(267*var(--u));width:calc(94.688*var(--u));height:calc(148*var(--u))}
+
+.mk .st-1{
+  left:calc(1791.93*var(--u));
+  top:calc(292.79*var(--u));
+  width:calc(109.268*var(--u));
+  height:calc(16.984*var(--u));
+  transform:rotate(-9.38deg);
+}
+.mk .st-2{
+  left:calc(1764.09*var(--u));
+  top:calc(305.07*var(--u));
+  width:calc(122.365*var(--u));
+  height:calc(14.684*var(--u));
+  transform:rotate(.74deg);
+}
+.mk .st-3{
+  left:calc(1773.95*var(--u));
+  top:calc(315.47*var(--u));
+  width:calc(122.365*var(--u));
+  height:calc(14.684*var(--u));
+  transform:rotate(-1.33deg);
+}
+.mk .st-4{left:calc(1773.71*var(--u));top:calc(327*var(--u));width:calc(123*var(--u));height:calc(15*var(--u))}
+.mk .st-5{left:calc(1767.71*var(--u));top:calc(337*var(--u));width:calc(123*var(--u));height:calc(15*var(--u))}
+.mk .st-6{left:calc(1775.71*var(--u));top:calc(349*var(--u));width:calc(123*var(--u));height:calc(14*var(--u))}
+.mk .st-7{left:calc(1764*var(--u));top:calc(360.92*var(--u));width:calc(122.365*var(--u));height:calc(18.18*var(--u))}
+
+
+/* ---------- 6-7. 사이드 재료 3가지 (와사비 / 김 / 양파) ---------- */
+.mk .side > *{position:absolute}
+.mk .side label{
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  cursor:pointer;
+}
+.mk .side img{width:100%;height:100%;object-fit:cover;transition:filter .2s}
+.mk .s-wasabi{left:calc(295*var(--u));top:calc(567*var(--u));width:calc(322*var(--u));height:calc(215*var(--u))}
+.mk .s-gim{left:calc(1331*var(--u));top:calc(596*var(--u));width:calc(274*var(--u));height:calc(161*var(--u))}
+.mk .s-onion{left:calc(1485*var(--u));top:calc(734*var(--u));width:calc(353*var(--u));height:calc(147*var(--u))}
+
+/* 마우스를 올리면 노란 빛, 고르면 빨간 빛 (drop-shadow = 그림의 모양을 따라 생기는 그림자) */
+.mk .side label:hover img{filter:drop-shadow(0 0 calc(4*var(--u)) var(--yellow)) drop-shadow(0 0 calc(4*var(--u)) var(--yellow))}
+.mk .side input:checked + label img{filter:drop-shadow(0 0 calc(4*var(--u)) var(--coral)) drop-shadow(0 0 calc(4*var(--u)) var(--coral))}
+
+
+/* ---------- 6-8. 도마 위의 초밥 ----------
+   .set = 주 재료 하나의 상자 (밥, 연어, 광어 ... 모두 9개). 평소에는 전부 투명하고, 고른 재료의 상자만 보인다.
+   상자 안에는 모양이 4가지 들어 있다 :  plain 그대로 / gim 김 / onion 양파 / both 김+양파
+   고른 사이드 재료에 따라 4가지 중 하나만 보인다 */
+.mk .sushi{
+  left:calc(749*var(--u));
+  top:calc(527*var(--u));
+  width:calc(422*var(--u));
+  height:calc(393*var(--u));
+  pointer-events:none;
+  transition:transform .8s, z-index 0s .5s;
+  z-index:0;
+}
+
+.mk .set{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transform:translateY(-12%) scale(.9);transition:opacity .3s, transform .3s;z-index:3}   /* 주재료: 와사비 위 */
+.mk .set-rice{z-index:1}                                                                                                                       /* 밥: 제일 아래 */
+
+/* 상자 안의 이미지는 전부 같은 크기로 겹침 */
+.mk .set img,
+.mk .set div{
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+}
+.mk .set img{object-fit:contain}
+
+/* 4가지 모양은 처음에 모두 투명 */
+.mk .plain,
+.mk .gim,
+.mk .onion,
+.mk .both{opacity:0;transition:opacity .25s}
+
+/* 지금 고른 주 재료의 상자만 보임.
+   .mk:has(#m-salmon:checked) = "페이지 안에 체크된 #m-salmon 이 있으면" */
+.mk:has(#m-none:checked) .set-rice,
+.mk:has(#m-salmon:checked) .set-salmon,
+.mk:has(#m-flatfish:checked) .set-flatfish,
+.mk:has(#m-shrimp:checked) .set-shrimp,
+.mk:has(#m-tuna:checked) .set-tuna,
+.mk:has(#m-egg:checked) .set-egg,
+.mk:has(#m-roe:checked) .set-roe,
+.mk:has(#m-cucumber:checked) .set-cucumber,
+.mk:has(#m-candy:checked) .set-candy{opacity:1;transform:none}
+
+/* 사이드 재료(김, 양파)에 따라 상자 안에서 보일 모양을 고름.
+   아래로 갈수록 규칙이 더 구체적(조건이 많음)이라서 앞의 규칙을 덮어쓴다 */
+.mk .plain{opacity:1}                                                            /* 아무것도 안 넣음 */
+.mk:has(#s-gim:checked) .plain{opacity:0}                                        /* 김만 */
+.mk:has(#s-gim:checked) .gim{opacity:1}
+.mk:has(#s-onion:checked) .plain{opacity:0}                                      /* 양파만 */
+.mk:has(#s-onion:checked) .onion{opacity:1}
+.mk:has(#s-gim:checked):has(#s-onion:checked) .gim,                              /* 김 + 양파 */
+.mk:has(#s-gim:checked):has(#s-onion:checked) .onion{opacity:0}
+.mk:has(#s-gim:checked):has(#s-onion:checked) .both{opacity:1}
+
+/* 밥만 있을 때 와사비를 고르면 rice_with_wasabi.webp(.wasab)가 plain 위에 겹쳐 보임 */
+.mk .wasab{opacity:0;transition:opacity .25s}
+.mk:has(#s-wasabi:checked) .wasab{opacity:1}
+
+/* 이미지마다 초밥이 놓인 위치·크기가 조금씩 달라서, plain 과 겹쳤을 때 튀는 것만 맞춤.
+   translate(가로 세로 이동 %) scale(크기). 이미지를 다시 뽑으면 이 줄들은 지워도 됨 */
+.mk .set-salmon .gim{transform:translate(-0.47%, 1.86%) scale(1.055)}
+.mk .set-salmon .both{transform:translate(0%, -0.56%) scale(1.05)}
+.mk .set-tuna .onion{transform:translate(0.24%, -4.5%) scale(0.975)}
+.mk .set-tuna .both{transform:translate(-0.24%, -2.7%) scale(1.04)}
+.mk .set-flatfish .gim{transform:translate(0.71%, 2.01%) scale(1.01)}
+.mk .set-flatfish .both{transform:translate(1.9%, -0.15%) scale(1.045)}
+.mk .set-shrimp .gim{transform:translate(-0.95%, -0.69%) scale(0.98)}
+.mk .set-shrimp .onion{transform:translate(-0.47%, -1.45%) scale(0.975)}
+.mk .set-shrimp .both{transform:translate(-0.95%, -0.76%) scale(0.975)}
+.mk .set-cucumber .both{transform:translate(-0.47%, -1.58%) scale(0.975)}
+.mk .set-candy .both{transform:translate(-0.24%, -2.21%) scale(0.96)}
+.mk .set-rice .onion{transform:translate(0.71%, -2.75%) scale(1.005)}
+
+/* 양파 이미지(.pile)를 위에 얹는 3곳 (밥, 계란, 연어알) : left 가로, top 세로, width 크기 (초밥 상자 기준 %) */
+.mk .set .pile{left:auto;top:auto;height:auto}
+.mk .set-rice .pile{left:22%;top:25%;width:58%}
+.mk .set-roe .pile{left:18.3%;top:11%;width:70%}
+.mk .set-egg .pile{left:14.1%;top:12.4%;width:76.7%}
+
+/* 와사비(.dab) : 밥 위에 얹힌 자리에 늘 같은 곳에 있음.
+   z-index 2 = 밥(1)보다 위, 주재료(3)보다 아래 -> 주재료가 있으면 와사비가 그 아래에 가려짐
+   mix-blend-mode:darken = 겹친 두 색 중 더 어두운 색만 보임. 밝은 밥 위에서는 와사비가 보이고, 어두운 김 위에서는 김이 보인다 */
+.mk .dab{
+  position:absolute;
+  left:37%;
+  top:44.8%;
+  width:30%;
+  height:15.7%;
+  z-index:2;
+  mix-blend-mode:darken;
+  opacity:0;
+  transform:translateY(-12%) scale(.9);
+  transition:opacity .3s, transform .3s;
+}
+.mk:has(#s-wasabi:checked) .dab{opacity:1;transform:none}
+/* 밥만 있고 와사비만 골랐을 때는 rice_with_wasabi.webp 에 와사비가 이미 올려져 있으니 곁들임 와사비는 숨김 */
+.mk:has(#m-none:checked):has(#s-wasabi:checked):not(:has(#s-gim:checked)):not(:has(#s-onion:checked)) .dab{opacity:0}
+
+
+/* ---------- 6-9. 말풍선 : 손님 3명이 차례로 말한다 ---------- */
+/* 10.5초를 한 바퀴로, 3.5초씩 한 명이 말한다 (왼쪽 -> 가운데 -> 오른쪽). 시작 시간만 다르게 해서 번갈아 나온다 */
+.mk .bub{opacity:0;animation:say 10.5s infinite;pointer-events:none}
+.mk .b2{animation-delay:3.5s}
+.mk .b3{animation-delay:7s}
+@keyframes say{
+  0%{opacity:0;transform:scale(.8)}
+  3%{opacity:1;transform:scale(1.05)}
+  5%,28%{opacity:1;transform:scale(1)}
+  33%,100%{opacity:0;transform:scale(.9)}
+}
+
+.mk .bub p{
+  left:0;
+  top:0;
+  margin:0;
+  color:#000;
+  font-size:calc(20*var(--u));
+  line-height:normal;
+  white-space:nowrap;
+}
+.mk .b1{
+  left:calc(538*var(--u));
+  top:calc(77*var(--u));
+  width:calc(257*var(--u));
+  height:calc(128.315*var(--u));
+  transform-origin:0 100%;
+}
+.mk .b1 p{left:calc(28*var(--u));top:calc(33*var(--u))}
+
+.mk .b2{
+  left:calc(594*var(--u));
+  top:calc(275*var(--u));
+  width:calc(174*var(--u));
+  height:calc(89*var(--u));
+  transform-origin:100% 0;
+}
+.mk .b2 img{transform:rotate(180deg)}
+.mk .b2 p{left:calc(42*var(--u));top:calc(24*var(--u));font-family:"Pinyon Script",cursive;font-size:calc(48*var(--u))}
+
+.mk .b3{
+  left:calc(1106*var(--u));
+  top:calc(26*var(--u));
+  width:calc(304*var(--u));
+  height:calc(157*var(--u));
+  transform-origin:100% 100%;
+}
+.mk .b3 img{transform:scaleX(-1)}
+.mk .b3 p{left:calc(19*var(--u));top:calc(49*var(--u))}
+.mk .b3 small{font-size:calc(13*var(--u))}
+
+
+/* ---------- 6-10. 버튼 2개 : [다시 만들기] (왼쪽 나무판 위) / [완성!] (오른쪽 노란 접시) ---------- */
+/* 마우스를 올리면 글씨가 코랄색으로 바뀐다 */
+.mk .btn{cursor:pointer}
+
+/* 다시 만들기 : 누르면 재료 선택, 완성 상태가 모두 처음으로 돌아간다 (form 의 reset 버튼) */
+.mk .again{
+  left:calc(165*var(--u));
+  top:calc(759*var(--u));
+  width:calc(218*var(--u));
+  height:calc(98*var(--u));
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:calc(31*var(--u));
+  background:#f6e7dd;
+  color:#000;
+  font:inherit;
+  font-size:calc(32*var(--u));
+  line-height:calc(37*var(--u));
+  text-align:center;
+  white-space:nowrap;
+  transition:color .2s;
+  z-index:10;                              /* 완성 화면의 어두운 막(5) 위 */
+}
+
+/* 완성! : 노란 접시 그림 + 별 3개 + 글씨가 한 덩어리 label (누르면 #done 이 체크됨) */
+.mk .finish{
+  left:calc(1727.66*var(--u));
+  top:calc(579.54*var(--u));
+  width:calc(188.035*var(--u));
+  height:calc(139.653*var(--u));
+  transition:opacity .3s;
+}
+.mk .finish > *{position:absolute}
+.mk .fin-bg{left:0;top:0;width:100%;height:100%}
+.mk .star-1{left:calc(-18.61*var(--u));top:calc(61.64*var(--u));width:calc(42.8924*var(--u));height:calc(43.6289*var(--u))}
+.mk .star-2{left:calc(154.49*var(--u));top:calc(-6.7*var(--u));width:calc(30.7023*var(--u));height:calc(29.326*var(--u))}
+.mk .star-3{left:calc(146.18*var(--u));top:calc(27.61*var(--u));width:calc(17.312*var(--u));height:calc(17.7063*var(--u))}
+.mk .finish span{
+  left:calc(63.34*var(--u));
+  top:calc(41.46*var(--u));
+  color:#000;
+  font-size:calc(32*var(--u));
+  line-height:normal;
+  white-space:nowrap;
+  transition:color .2s;
+}
+
+.mk .again:hover,
+.mk .finish:hover span{color:var(--coral)}
+
+
+/* ---------- 6-11. 완성 화면 (피그마 finish 프레임) : #done 이 체크되면 ----------
+   피그마 finish = 만들기 화면 위에 어두운 막(#000000ba)을 깔고, 노란 접시와 별 3개를 얹은 화면.
+   (움직임은 피그마에 없어서 새로 만듦 : 접시 뒤에서 퍼지는 후광 + 반짝이는 별)
+   겹치는 순서(z-index) : 어두운 막 5 < 후광 6 < 접시 7 < 만든 초밥 8 < 별·반짝이 9 < [다시 만들기] 10 */
+
+/* 완성 화면 부품은 처음에 투명 + 숨김. 완성하면 나타나고, [다시 만들기]를 누르면 서서히 사라짐 */
+.mk .shade,
+.mk .halo,
+.mk .gdish,
+.mk .sparks,
+.mk .fstar{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s, visibility 0s .4s, transform .4s}
+
+/* (1) 어두운 막 : 화면 전체. 뒤의 재료가 눌리지 않게 마우스도 막아 줌 */
+.mk .shade{
+  left:calc(-1 * var(--ex));
+  top:0;
+  width:100vw;
+  height:100vh;
+  background:#000000ba;
+  z-index:5;
+}
+#done:checked ~ .mid .shade{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s}
+
+/* (2) 후광 : 접시 뒤에서 빛이 퍼져 나옴 = 빛줄기(천천히 돎) + 빛무리(숨쉬듯 커졌다 작아졌다) + 퍼지는 링(처음 한 번) */
+.mk .halo{
+  left:calc((var(--dl) + 304 - 800) * var(--u));     /* 접시 가운데(가로 304, 세로 200)에 후광 가운데를 맞춤 */
+  top:calc((var(--dt) + 200 - 800) * var(--u));
+  width:calc(1600*var(--u));
+  height:calc(1600*var(--u));
+  transform:scale(.3);
+  z-index:6;
+}
+#done:checked ~ .mid .halo{opacity:1;visibility:visible;transform:scale(1);transition:opacity .6s .15s, transform 1.1s .15s cubic-bezier(.2,.8,.3,1)}
+.mk .halo > *{
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+}
+
+.mk .rays{
+  background:url(img/make/rays.webp) center / 100% 100% no-repeat;     /* 15도마다 하나씩, 가운데는 진하고 바깥은 투명한 빛줄기 그림 */
+  animation:fin-spin 40s linear infinite;
+}
+.mk .glow{
+  background:radial-gradient(circle, #fffde0 0, rgba(255,244,140,.85) 14%, rgba(255,214,80,.4) 30%, rgba(255,200,60,0) 52%);
+  animation:fin-breathe 3s ease-in-out infinite alternate;
+}
+.mk .ring{
+  border:calc(6*var(--u)) solid rgba(255,250,190,.9);
+  opacity:0;
+}
+#done:checked ~ .mid .ring{animation:fin-ring 1.2s .25s ease-out}
+
+@keyframes fin-spin{to{transform:rotate(360deg)}}
+@keyframes fin-breathe{
+  from{transform:scale(.85);opacity:.75}
+  to{transform:scale(1.08);opacity:1}
+}
+@keyframes fin-ring{
+  from{transform:scale(.12);opacity:1}
+  to{transform:scale(1);opacity:0}
+}
+
+/* (3) 노란 접시 : 작게 시작해서 살짝 튕기며 나타남 */
+.mk .gdish{
+  left:calc(var(--dl) * var(--u));
+  top:calc(var(--dt) * var(--u));
+  width:calc(608.149*var(--u));
+  height:calc(451.671*var(--u));
+  transform:scale(.4);
+  z-index:7;
+}
+#done:checked ~ .mid .gdish{opacity:1;visibility:visible;transform:scale(1);transition:opacity .3s .2s, transform .8s .2s cubic-bezier(.2,1.4,.4,1)}
+
+/* (4) 만든 초밥 : 도마에서 접시 위로 올라와 앉음 (피그마 접시는 비어 있어서 내가 추가한 부분) */
+#done:checked ~ .mid .sushi{
+  z-index:8;
+  transform:translateY(calc(var(--sy) * var(--u)));
+  transition:transform .9s cubic-bezier(.25,1.3,.5,1), z-index 0s;
+}
+
+/* (5) 별 3개 : 피그마 위치 그대로 두고, 커졌다 작아지며 반짝 */
+.mk .fstar{z-index:9;animation:fin-twinkle 2.4s ease-in-out infinite}
+.mk .fs-1{left:calc((var(--dl) - 46.38) * var(--u));top:calc((var(--dt) + 199.91) * var(--u));width:calc(157.771*var(--u));height:calc(173.19*var(--u))}
+.mk .fs-2{
+  left:calc((var(--dl) + 507.68) * var(--u));
+  top:calc((var(--dt) - 36.29) * var(--u));
+  width:calc(124.639*var(--u));
+  height:calc(135.57*var(--u));
+  animation-delay:.8s;
+}
+.mk .fs-3{
+  left:calc((var(--dl) + 485.65) * var(--u));
+  top:calc((var(--dt) + 85.92) * var(--u));
+  width:calc(70.7111*var(--u));
+  height:calc(75.1517*var(--u));
+  animation-delay:1.6s;
+}
+#done:checked ~ .mid .fstar{opacity:1;visibility:visible;transition:opacity .5s .7s}
+
+@keyframes fin-twinkle{
+  0%,100%{transform:scale(1) rotate(0);filter:none}
+  50%{transform:scale(1.2) rotate(14deg);filter:drop-shadow(0 0 calc(12*var(--u)) #fff6a0)}
+}
+
+/* (6) 작은 반짝이 8개 : 접시 둘레에서 깜빡깜빡 (4갈래 별 그림 spark.svg). 빛 번짐은 묶음(.sparks)에 한 번만 */
+.mk .sparks{
+  left:calc(var(--dl) * var(--u));                   /* 접시 왼쪽 위 모서리가 기준점 */
+  top:calc(var(--dt) * var(--u));
+  width:0;
+  height:0;
+  z-index:9;
+  filter:drop-shadow(0 0 calc(8*var(--u)) #fff6a0);
+}
+#done:checked ~ .mid .sparks{opacity:1;visibility:visible;transition:opacity .5s .5s}
+.mk .sp{
+  position:absolute;
+  background:url(img/make/spark.svg) center / 100% 100% no-repeat;
+  transform:scale(0);
+  animation:fin-blink 2.2s ease-in-out infinite;
+}
+.mk .sp-1{left:calc(-120*var(--u));top:calc(60*var(--u));width:calc(44*var(--u));height:calc(44*var(--u))}
+.mk .sp-2{
+  left:calc(110*var(--u));
+  top:calc(-90*var(--u));
+  width:calc(30*var(--u));
+  height:calc(30*var(--u));
+  animation-delay:.5s;
+}
+.mk .sp-3{
+  left:calc(290*var(--u));
+  top:calc(-130*var(--u));
+  width:calc(50*var(--u));
+  height:calc(50*var(--u));
+  animation-delay:1.1s;
+}
+.mk .sp-4{
+  left:calc(570*var(--u));
+  top:calc(-70*var(--u));
+  width:calc(34*var(--u));
+  height:calc(34*var(--u));
+  animation-delay:.3s;
+}
+.mk .sp-5{
+  left:calc(650*var(--u));
+  top:calc(190*var(--u));
+  width:calc(42*var(--u));
+  height:calc(42*var(--u));
+  animation-delay:1.4s;
+}
+.mk .sp-6{
+  left:calc(130*var(--u));
+  top:calc(480*var(--u));
+  width:calc(32*var(--u));
+  height:calc(32*var(--u));
+  animation-delay:.8s;
+}
+.mk .sp-7{
+  left:calc(520*var(--u));
+  top:calc(440*var(--u));
+  width:calc(36*var(--u));
+  height:calc(36*var(--u));
+  animation-delay:1.7s;
+}
+.mk .sp-8{
+  left:calc(300*var(--u));
+  top:calc(500*var(--u));
+  width:calc(28*var(--u));
+  height:calc(28*var(--u));
+  animation-delay:1.9s;
+}
+
+@keyframes fin-blink{
+  0%,100%{transform:scale(0) rotate(0)}
+  50%{transform:scale(1) rotate(90deg)}
+}
+
+/* (7) 나머지 : 재료 칸은 눌리지 않게, [완성!] 버튼은 사라지게, 말풍선은 피그마처럼 오른쪽 손님 것만 남김 */
+#done:checked ~ .mid .pick,
+#done:checked ~ .mid .side{pointer-events:none}
+
+#done:checked ~ .mid .finish{opacity:0;pointer-events:none}
+
+.mk .bub{transition:opacity .4s}
+#done:checked ~ .mid .bub{animation:none;opacity:0}
+#done:checked ~ .mid .b3{opacity:1}
+
+
+
+/* =====================================================
+   7. 반응형 : 세로로 긴 화면 (폰, 세로로 세운 태블릿, 좁고 긴 창)
+   - 가로로 긴 화면(PC, 노트북, 가로 태블릿)은 위의 기본 규칙만으로 처리된다.
+     --u 가 화면 크기에 맞춰 같이 줄어들기 때문에 어떤 PC 화면에서도 모양이 그대로다.
+   - 세로로 긴 화면(가로보다 세로가 긴 화면)에서만 아래 규칙이 덮어쓴다.
+     디자인 폭을 1000 으로 잡고 다시 배치한다. (@media = 화면 조건에 맞을 때만 적용되는 규칙)
+   ===================================================== */
+@media (max-aspect-ratio: 1/1){
+
+  :root{
+    --u:min(calc(100vw / 1000), calc(100vh / 1300));
+    --nw:calc(100vw * 1.5);                    /* 천막은 화면보다 크게 (양옆이 조금 잘림) */
+  }
+
+  /* ----- 공통 : 메뉴 ----- 오른쪽에 자리가 없어서 젓가락 '위'에 가운데로 펼친다 */
+  .navi{
+    transform-origin:calc(415*var(--u)) 50%;                    /* 글자 4개 묶음의 가운데를 기준으로 */
+    transform:translateX(calc(-24*var(--u))) scale(1.3);        /* 손가락으로 누르기 좋게 조금 키움 */
+  }
+  .chop:hover .navi{transform:translateX(0) scale(1.3)}
+  .navi::before{                                                /* 그림 위에 겹쳐도 보이게 크림색 바탕 */
+    content:"";
+    position:absolute;
+    left:calc(59*var(--u));
+    top:calc(1*var(--u));
+    width:calc(712*var(--u));
+    height:calc(84*var(--u));
+    border-radius:calc(42*var(--u));
+    background:var(--bg);
+    box-shadow:0 calc(5*var(--u)) 0 var(--wood);
+  }
+  .navi a::after{left:calc(-30*var(--u));right:calc(-30*var(--u));top:calc(-30*var(--u));bottom:calc(-30*var(--u))}
+  .navi{left:calc(-266*var(--u));top:calc(-110*var(--u))}      /* 젓가락 왼쪽 끝(50% - 149)에서 가운데로 */
+  .home .navi{top:calc(-150*var(--u))}
+
+
+  /* ----- index ----- */
+  .home{--cu:var(--u)}
+
+  .home .title{                                /* 큰 글씨가 화면 폭에 꽉 차게 */
+    top:calc(246*var(--u) + (100% - 1080*var(--u)) / 2);
+    font-size:calc(240*var(--u));
+  }
+
+  /* 손가락으로 누르기 좋게 젓가락을 크게 */
+  .home .chop{top:calc(950*var(--u))}
+  .home .chopsticks{transform:scale(1.7)}
+
+  /* 팝업 카드 : 가로로 좁아서 글씨가 읽히게 카드를 세로로 길게 다시 배치 */
+  .home .card{
+    left:calc(50% - 450*var(--cu));
+    top:calc(50% - 470*var(--cu));
+    width:calc(900*var(--cu));
+    height:calc(900*var(--cu));
+    border-radius:calc(70*var(--cu));
+    box-shadow:calc(-28*var(--cu)) calc(26*var(--cu)) 0 0 var(--red), calc(-28*var(--cu)) calc(26*var(--cu)) 0 calc(4*var(--cu)) var(--bg);
+  }
+  .home .info-name{
+    left:calc(56*var(--cu));
+    top:calc(70*var(--cu));
+    width:calc(600*var(--cu));
+    height:calc(150*var(--cu));
+    font-size:calc(110*var(--cu));
+    line-height:calc(150*var(--cu));
+  }
+  .home .info-jp{
+    left:calc(56*var(--cu));
+    top:calc(236*var(--cu));
+    width:calc(230*var(--cu));
+    height:calc(50*var(--cu));
+    border-radius:calc(25*var(--cu));
+    font-size:calc(28*var(--cu));
+    line-height:calc(50*var(--cu));
+  }
+  .home .info-text{
+    left:calc(56*var(--cu));
+    top:calc(320*var(--cu));
+    width:calc(788*var(--cu));
+    height:calc(300*var(--cu));
+    font-size:calc(40*var(--cu));
+  }
+  .home .info-img{left:calc(300*var(--cu));top:calc(560*var(--cu));width:calc(540*var(--cu));height:calc(400*var(--cu))}
+  .home .close{
+    left:calc(790*var(--cu));
+    top:calc(40*var(--cu));
+    width:calc(70*var(--cu));
+    height:calc(70*var(--cu));
+    border-radius:calc(14*var(--cu));
+    font-size:calc(46*var(--cu));
+    line-height:calc(70*var(--cu));
+  }
+
+
+  /* ----- 역사 페이지 3개 ----- */
+
+  /* 화살표 : 손가락으로 누르기 좋게 크게 */
+  .hist .arrow{width:calc(140*var(--u));height:calc(140*var(--u))}
+  .hist .go-r{left:calc(100% - 140*var(--u))}
+  .sh .arrow{top:calc(100% - 344*var(--u))}
+  .kh .arrow{top:calc(50% - 70*var(--u))}
+
+  /* 선택 페이지 : 그릇 두 개가 1000 안에 들어오게 살짝 줄여서 가까이 붙임 */
+  .sel .mid{transform:scale(.9)}
+  .sel .bowl-a{left:calc(430*var(--u))}
+  .sel .bowl-b{left:calc(980*var(--u))}
+
+  /* 말풍선은 손님(건물) 머리 위에 */
+  .sh .pg .talk{left:calc(470*var(--u));top:calc(-235*var(--u));transform-origin:0 100%}
+  .sh .pg .t5{top:calc(-60*var(--u))}
+  .kh .pg .talk{left:calc(470*var(--u));top:calc(-120*var(--u));transform-origin:0 100%}
+
+
+  /* ----- 만들기 페이지 -----
+     (피그마에는 세로 화면 디자인이 없어서, 같은 그림을 가로 폭 1000 안에 다시 놓았다)
+     - 8칸 선반은 한 줄 그대로 두고 칸을 0.6배로 줄임
+     - 도마 + 초밥은 가운데로, 사이드 재료 3개는 도마 아래 한 줄로
+     - 메뉴판, 나무판, 가게 소품(간장병·접시)은 자리가 없어서 뺌 */
+  .mk{--cw:1000;--dl:196;--dt:430;--sy:-95}      /* 접시를 가로 가운데로 (1000 - 608)/2 = 196 */
+
+  .mk .tab,
+  .mk .soy,
+  .mk .dish,
+  .mk .dish-in,
+  .mk .st,
+  .mk .plank{display:none}
+
+  /* 손님 3명 : 0.85배로 줄여 한 줄에 */
+  .mk .man-l{left:calc(-10*var(--u));top:calc(108*var(--u));width:calc(322*var(--u));height:calc(322*var(--u))}
+  .mk .man-c{left:calc(330*var(--u));top:calc(102*var(--u));width:calc(340*var(--u));height:calc(340*var(--u))}
+  .mk .man-r{left:calc(672*var(--u));top:calc(111*var(--u));width:calc(335*var(--u));height:calc(335*var(--u))}
+
+  /* 선반 : 칸 8개를 0.6배로 (왼쪽 위 모서리 기준) */
+  .mk .band{height:calc(130*var(--u))}
+  .mk .pick{transform:scale(.6);transform-origin:0 0}
+  .mk .p-salmon{left:calc(4*var(--u))}
+  .mk .p-flatfish{left:calc(129*var(--u))}
+  .mk .p-shrimp{left:calc(254*var(--u))}
+  .mk .p-tuna{left:calc(379*var(--u))}
+  .mk .p-egg{left:calc(504*var(--u))}
+  .mk .p-roe{left:calc(629*var(--u))}
+  .mk .p-cucumber{left:calc(754*var(--u))}
+  .mk .p-candy{left:calc(879*var(--u))}
+
+  /* 바닥, 도마, 초밥 : 도마 묶음을 통째로 왼쪽으로 459.5, 위로 35 옮겨 가운데에 맞춤 */
+  .mk .floor{top:calc(548*var(--u));height:calc(560*var(--u))}
+  .mk .board-shadow{left:calc(10.5*var(--u));top:calc(613.66*var(--u))}
+  .mk .board{left:calc(10.5*var(--u));top:calc(599.94*var(--u))}
+  .mk .hole-1{left:calc(177.3*var(--u));top:calc(664.5*var(--u))}
+  .mk .hole-2{left:calc(188.03*var(--u));top:calc(670.33*var(--u))}
+  .mk .sushi{left:calc(289.5*var(--u));top:calc(492*var(--u))}
+
+  /* 사이드 재료 : 도마 아래 한 줄 */
+  .mk .s-wasabi{left:calc(10*var(--u));top:calc(872*var(--u))}
+  .mk .s-gim{left:calc(350*var(--u));top:calc(930*var(--u))}
+  .mk .s-onion{left:calc(640*var(--u));top:calc(940*var(--u))}
+
+  /* 버튼 : 손가락으로 누르기 좋게 조금 크게 */
+  .mk .again{left:calc(250*var(--u));top:calc(1115*var(--u))}
+  .mk .finish{left:calc(560*var(--u));top:calc(1095*var(--u))}
+
+  /* 말풍선 : 손님 머리 위쪽 (천막 앞) */
+  .mk .b1{left:calc(60*var(--u));top:calc(55*var(--u))}
+  .mk .b2{left:calc(200*var(--u));top:calc(262*var(--u))}
+  .mk .b3{left:calc(696*var(--u));top:calc(58*var(--u))}
+}

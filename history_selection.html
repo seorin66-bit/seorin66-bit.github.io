@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>역사 알아보기 - KAITEN SUSHI</title>
+  <!-- 폰트(fonts 폴더)는 style.css 의 @font-face 로 불러옴 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="hist sel">
+  <!-- 화면 전체가 무대(.stage). 디자인 크기(1920 x 1080)를 기준으로 배치함 -->
+  <main class="stage">
+
+    <!-- ===== 1. 레일 (화면 가로 끝까지, 세로는 가운데) ===== -->
+    <div class="rail">
+      <div class="belt"></div>
+      <div class="arcs"></div>      <!-- 곡선 칸막이 -->
+      <div class="wood wood-t"></div>
+      <div class="wood wood-b"></div>
+    </div>
+
+    <!-- ===== 2. 그릇 두 개 : 누르면 각각의 역사 페이지로 이동 ===== -->
+    <div class="mid">
+
+      <a class="bowl bowl-a" href="sushi_history.html" aria-label="초밥의 역사 알아보기">
+        <img src="img/hist/sel_bowl_2.svg" alt="">
+        <span class="pill">초밥의 역사 알아보기!</span>
+      </a>
+
+      <a class="bowl bowl-b" href="kaiten_history.html" aria-label="회전초밥의 역사 알아보기">
+        <img src="img/hist/bowl_1.svg" alt="">
+        <span class="pill">회전초밥의 역사 알아보기!</span>
+      </a>
+
+    </div>
+
+    <!-- ===== 3. 젓가락 = 닫힌 메뉴 (마우스를 올리면 벌어지고 오른쪽에 메뉴가 나타남) ===== -->
+    <div class="chop">
+      <img class="stick stick-1" src="img/chopstick_1.svg" alt="">
+      <img class="stick stick-2" src="img/chopstick_2.svg" alt="">
+      <nav class="navi" aria-label="메뉴">
+        <a class="n-home" href="index.html">HOME</a>
+        <a class="n-kaiten" href="kaiten_history.html" aria-label="회전초밥의 역사">HISTORY</a>
+        <a class="n-sushi" href="sushi_history.html" aria-label="스시의 역사">HISTORY</a>
+        <a class="n-make" href="make.html">MAKE</a>
+      </nav>
+    </div>
+
+  </main>
+
+</body>
+
+</html>

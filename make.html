@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>나만의 초밥 만들기 - KAITEN SUSHI</title>
+  <!-- 폰트(fonts 폴더)는 style.css 의 @font-face 로 불러옴 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="hist mk">
+  <!-- 화면 전체가 무대(.stage). 디자인 크기(1920 x 1080)를 기준으로 배치함 (피그마 make 프레임) -->
+  <main class="stage">
+
+    <!-- form 으로 묶어 두면 [다시 만들기](reset 버튼)가 모든 선택을 처음 상태로 되돌려 준다 -->
+    <form class="form">
+
+    <!-- ===== 0. 선택 상태를 기억하는 체크 칸 (화면에는 안 보임) =====
+         #m-none 은 '주 재료 안 고름'(처음 상태), #making / #done 은 '만드는 중' / '완성' 상태 (둘 중 하나만 체크됨) -->
+    <input type="radio" name="step" id="making" checked>
+    <input type="radio" name="step" id="done">
+    <input type="radio" name="main" id="m-none" checked>
+
+    <div class="mid">
+
+      <!-- ===== 1. 오른쪽 위 메뉴판 3개 (천막 뒤에 반쯤 가려짐) ===== -->
+      <div class="tab tab-1"><p>サ</p><p>ー</p><p>モ</p><p>ン</p></div>
+      <div class="tab tab-2"><p>マ</p><p>グ</p><p>ロ</p></div>
+      <div class="tab tab-3"><p>ヒ</p><p>ラ</p><p>メ</p></div>
+
+      <!-- ===== 2. 천막 ===== -->
+      <div class="noren"><img src="img/noren.webp" alt=""></div>
+
+      <!-- ===== 3. 손님 3명 (가운데, 오른쪽, 왼쪽 순서로 겹침) ===== -->
+      <img class="man man-c" src="img/make/man_center.webp" alt="">
+      <img class="man man-r" src="img/make/man_right.webp" alt="">
+      <img class="man man-l" src="img/make/man_left.webp" alt="">
+
+      <!-- ===== 4. 바닥 + 도마 ===== -->
+      <div class="floor"></div>
+      <img class="board-shadow" src="img/make/board_shadow.svg" alt="">
+      <img class="board" src="img/make/board.svg" alt="">
+      <div class="hole hole-1"></div>      <!-- 도마 손잡이 구멍 -->
+      <div class="hole hole-2"></div>
+
+      <!-- ===== 5. 도마 옆 나무판 4개 (오른쪽은 왼쪽을 좌우로 뒤집어 씀) ===== -->
+      <img class="plank plank-s plank-lt" src="img/make/plank_s.svg" alt="">
+      <img class="plank plank-l plank-lb" src="img/make/plank_l.svg" alt="">
+      <img class="plank plank-s plank-rt" src="img/make/plank_s.svg" alt="">
+      <img class="plank plank-l plank-rb" src="img/make/plank_l.svg" alt="">
+
+      <!-- ===== 6. 재료 선반 ===== -->
+      <div class="rail"></div>
+      <div class="band"></div>
+
+      <!-- 주 재료 8칸 : radio 라서 한 가지만 골라짐.
+           이미 고른 칸을 다시 누르면 투명한 .undo 가 덮여 있어서 '안 고름'(#m-none)이 체크되고 밥만 남음 -->
+      <div class="pick p-salmon">
+        <input type="radio" name="main" id="m-salmon">
+        <label class="face" for="m-salmon"><span class="in"></span><span class="part"><img src="img/salmon_parts.webp" alt="연어"></span></label>
+        <label class="undo" for="m-none"></label>
+      </div>
+      <div class="pick p-flatfish">
+        <input type="radio" name="main" id="m-flatfish">
+        <label class="face" for="m-flatfish"><span class="in"></span><span class="part"><img src="img/flatfish_parts.webp" alt="광어"></span></label>
+        <label class="undo" for="m-none"></label>
+      </div>
+      <div class="pick p-shrimp">
+        <input type="radio" name="main" id="m-shrimp">
+        <label class="face" for="m-shrimp"><span class="in"></span><span class="part"><img src="img/shrimp_parts.webp" alt="새우"></span></label>
+        <label class="undo" for="m-none"></label>
+      </div>
+      <div class="pick p-tuna">
+        <input type="radio" name="main" id="m-tuna">
+        <label class="face" for="m-tuna"><span class="in"></span><span class="part"><img src="img/tuna_parts.webp" alt="참치"></span></label>
+        <label class="undo" for="m-none"></label>
+      </div>
+      <div class="pick p-egg">
+        <input type="radio" name="main" id="m-egg">
+        <label class="face" for="m-egg"><span class="in"></span><span class="part"><img src="img/egg_parts.webp" alt="계란"></span></label>
+        <label class="undo" for="m-none"></label>
+      </div>
+      <div class="pick p-roe">
+        <input type="radio" name="main" id="m-roe">
+        <label class="face" for="m-roe"><span class="in"></span><span class="part"><img src="img/salmon_rae_parts.webp" alt="연어알"></span></label>
+        <label class="undo" for="m-none"></label>
+      </div>
+      <div class="pick p-cucumber">
+        <input type="radio" name="main" id="m-cucumber">
+        <label class="face" for="m-cucumber"><span class="in"></span><span class="part"><img src="img/cucumber_parts.webp" alt="오이"></span></label>
+        <label class="undo" for="m-none"></label>
+      </div>
+      <div class="pick p-candy">
+        <input type="radio" name="main" id="m-candy">
+        <label class="face" for="m-candy"><span class="in"></span><span class="part"><img src="img/candy_parts.webp" alt="사탕"></span></label>
+        <label class="undo" for="m-none"></label>
+      </div>
+
+      <!-- ===== 7. 가게 소품 (간장병, 작은 그릇, 쌓아 둔 접시) ===== -->
+      <div class="dish"></div>
+      <div class="dish-in"></div>
+      <img class="soy" src="img/make/soy.svg" alt="">
+      <img class="st st-1" src="img/make/stack_1.svg" alt="">
+      <img class="st st-2" src="img/make/stack_2.svg" alt="">
+      <img class="st st-3" src="img/make/stack_3.svg" alt="">
+      <img class="st st-4" src="img/make/stack_4.svg" alt="">
+      <img class="st st-5" src="img/make/stack_5.svg" alt="">
+      <img class="st st-6" src="img/make/stack_6.svg" alt="">
+      <img class="st st-7" src="img/make/stack_7.svg" alt="">
+
+      <!-- ===== 8. 사이드 재료 3가지 (나무판 위) : checkbox 라서 여러 개 골라도 되고, 다시 누르면 빠짐 ===== -->
+      <div class="side s-wasabi">
+        <input type="checkbox" id="s-wasabi">
+        <label for="s-wasabi"><img src="img/wasabi.webp" alt="와사비"></label>
+      </div>
+      <div class="side s-gim">
+        <input type="checkbox" id="s-gim">
+        <label for="s-gim"><img src="img/gim_parts.webp" alt="김"></label>
+      </div>
+      <div class="side s-onion">
+        <input type="checkbox" id="s-onion">
+        <label for="s-onion"><img src="img/onion_parts.webp" alt="양파"></label>
+      </div>
+
+      <!-- ===== 9. 도마 위의 초밥 : 한 개만 만들고, 지금 고른 재료에 맞는 이미지 한 장만 보임 =====
+           .set = 주 재료 하나의 상자. 안에 모양이 4가지 들어 있다
+           plain = 그대로 / gim = 김 / onion = 양파 / both = 김+양파
+           (김+양파는 ○○_with_gim_onion.webp 이미지를 그대로 씀) -->
+      <div class="sushi" role="img" aria-label="내가 만드는 초밥">
+
+        <!-- 밥 (주 재료를 고르지 않았을 때) -->
+        <div class="set set-rice">
+          <!-- 와사비만 골랐을 때는 plain 안의 .wasab(rice_with_wasabi.webp)이 위에 겹쳐 보임 -->
+          <div class="plain"><img src="img/rice_only.webp" alt=""><img class="wasab" src="img/rice_with_wasabi.webp" alt=""></div>
+          <img class="gim" src="img/rice_with_gim.webp" alt="">
+          <img class="onion" src="img/rice_with_onion.webp" alt="">
+          <!-- 밥 + 김 + 양파 이미지는 아직 없어서 김 이미지 위에 양파를 얹음 -->
+          <div class="both"><img src="img/rice_with_gim.webp" alt=""><img class="pile" src="img/onion_parts.webp" alt=""></div>
+        </div>
+
+        <!-- 연어 -->
+        <div class="set set-salmon">
+          <img class="plain" src="img/salmon.webp" alt="">
+          <img class="gim" src="img/salmon_with_gim.webp" alt="">
+          <img class="onion" src="img/salmon_with_onion.webp" alt="">
+          <img class="both" src="img/salmon_with_gim_onion.webp" alt="">
+        </div>
+        <!-- 광어 -->
+        <div class="set set-flatfish">
+          <img class="plain" src="img/flatfish.webp" alt="">
+          <img class="gim" src="img/flatfish_with_gim.webp" alt="">
+          <img class="onion" src="img/flatfish_with_onion.webp" alt="">
+          <img class="both" src="img/flatfish_with_gim_onion.webp" alt="">
+        </div>
+        <!-- 새우 -->
+        <div class="set set-shrimp">
+          <img class="plain" src="img/shrimp.webp" alt="">
+          <img class="gim" src="img/shrimp_with_gim.webp" alt="">
+          <img class="onion" src="img/shrimp_with_onion.webp" alt="">
+          <img class="both" src="img/shrimp_with_gim_onion.webp" alt="">
+        </div>
+        <!-- 참치 -->
+        <div class="set set-tuna">
+          <img class="plain" src="img/tuna.webp" alt="">
+          <img class="gim" src="img/tuna_with_gim.webp" alt="">
+          <img class="onion" src="img/tuna_with_onion.webp" alt="">
+          <img class="both" src="img/tuna_with_gim_onion.webp" alt="">
+        </div>
+        <!-- 계란 : egg_with_onion 이미지에는 김이 붙어 있어서 '양파만'일 때는 쓰지 않고 양파 이미지를 얹음 -->
+        <div class="set set-egg">
+          <img class="plain" src="img/egg.webp" alt="">
+          <img class="gim" src="img/egg_with_gim.webp" alt="">
+          <div class="onion"><img src="img/egg.webp" alt=""><img class="pile" src="img/onion_parts.webp" alt=""></div>
+          <img class="both" src="img/egg_with_gim_onion.webp" alt="">
+        </div>
+        <!-- 연어알 : salmon_rae_with_onion.webp 는 김(군함)+양파 이미지라서 '김+양파'일 때 사용 -->
+        <div class="set set-roe">
+          <img class="plain" src="img/salmon_rae.webp" alt="">
+          <img class="gim" src="img/salmon_rae_with_gim.webp" alt="">
+          <div class="onion"><img src="img/salmon_rae.webp" alt=""><img class="pile" src="img/onion_parts.webp" alt=""></div>
+          <img class="both" src="img/salmon_rae_with_onion.webp" alt="">
+        </div>
+        <!-- 오이 -->
+        <div class="set set-cucumber">
+          <img class="plain" src="img/cucumber.webp" alt="">
+          <img class="gim" src="img/cucumber_with_gim.webp" alt="">
+          <img class="onion" src="img/cucumber_with_onion.webp" alt="">
+          <img class="both" src="img/cucumber_with_gim_onion.webp" alt="">
+        </div>
+        <!-- 사탕 -->
+        <div class="set set-candy">
+          <img class="plain" src="img/candy.webp" alt="">
+          <img class="gim" src="img/candy_with_gim.webp" alt="">
+          <img class="onion" src="img/candy_with_onion.webp" alt="">
+          <img class="both" src="img/candy_with_gim_onion.webp" alt="">
+        </div>
+
+        <!-- 와사비 : 고르면 초밥 옆에 곁들여짐 -->
+        <img class="dab" src="img/wasabi.webp" alt="">
+      </div>
+
+      <!-- ===== 10. 말풍선 3개 : 손님 3명이 차례로 돌아가며 말한다 (왼쪽 손님 → 가운데 손님 → 오른쪽 손님) ===== -->
+      <div class="talk bub b1">
+        <img src="img/make/bubble_1.svg" alt="">
+        <p>주인장의 스페셜 초밥이라니,<br>기대가 되는 걸~</p>
+      </div>
+      <div class="talk bub b2">
+        <img src="img/make/bubble_2.svg" alt="">
+        <p>Yeah</p>
+      </div>
+      <div class="talk bub b3">
+        <img src="img/make/bubble_3.svg" alt="">
+        <p>주인장의 스페셜 초밥?<br>나 인간 김인직 일 한번 저질러보리다<small>x2</small></p>
+      </div>
+
+      <!-- ===== 11. 완성 화면 (피그마 finish 프레임) : [완성!]을 누르면(#done 체크) 나타남 =====
+           어두운 막 → 후광(빛줄기·빛무리·퍼지는 링) → 노란 접시 → 반짝이 → 별 순서로 겹침.
+           처음에는 투명해서 안 보이고, 움직임은 style.css 의 "11. 완성 화면" 에 있음 -->
+      <div class="shade"></div>
+      <div class="halo">
+        <i class="rays"></i>
+        <i class="glow"></i>
+        <i class="ring"></i>
+      </div>
+      <img class="gdish" src="img/make/finish_dish.svg" alt="">
+      <div class="sparks">
+        <i class="sp sp-1"></i>
+        <i class="sp sp-2"></i>
+        <i class="sp sp-3"></i>
+        <i class="sp sp-4"></i>
+        <i class="sp sp-5"></i>
+        <i class="sp sp-6"></i>
+        <i class="sp sp-7"></i>
+        <i class="sp sp-8"></i>
+      </div>
+      <img class="fstar fs-1" src="img/make/fstar_1.svg" alt="">
+      <img class="fstar fs-2" src="img/make/fstar_2.svg" alt="">
+      <img class="fstar fs-3" src="img/make/fstar_3.svg" alt="">
+
+      <!-- ===== 12. 버튼 2개 (피그마 make 프레임) : [다시 만들기]는 완성 화면에서도 맨 위에 보임 ===== -->
+      <button type="reset" class="btn again">다시 만들기</button>
+      <label class="btn finish" for="done">
+        <img class="fin-bg" src="img/make/fin_bg.svg" alt="">
+        <img class="star star-1" src="img/make/star_1.svg" alt="">
+        <img class="star star-2" src="img/make/star_2.svg" alt="">
+        <img class="star star-3" src="img/make/star_3.svg" alt="">
+        <span>완성!</span>
+      </label>
+
+    </div>
+
+    </form>
+
+    <!-- ===== 13. 젓가락 = 닫힌 메뉴 (마우스를 올리면 벌어지고 오른쪽에 메뉴가 나타남) ===== -->
+    <div class="chop">
+      <img class="stick stick-1" src="img/chopstick_1.svg" alt="">
+      <img class="stick stick-2" src="img/chopstick_2.svg" alt="">
+      <nav class="navi" aria-label="메뉴">
+        <a class="n-home" href="index.html">HOME</a>
+        <a class="n-kaiten" href="kaiten_history.html" aria-label="회전초밥의 역사">HISTORY</a>
+        <a class="n-sushi" href="sushi_history.html" aria-label="스시의 역사">HISTORY</a>
+        <a class="n-make" href="make.html">MAKE</a>
+      </nav>
+    </div>
+
+  </main>
+
+</body>
+
+</html>

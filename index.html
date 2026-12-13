@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KAITEN SUSHI - 회전초밥 아카이브</title>
+  <!-- 폰트(fonts 폴더)는 style.css 의 @font-face 로 불러옴 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="home">
+  <!-- 화면 전체가 무대(.stage). 디자인 크기(1920 x 1080)를 기준으로 배치하고,
+       브라우저 크기가 바뀌면 그림은 비율 그대로 줄이고 배경은 화면 끝까지 늘린다 -->
+  <main class="stage">
+
+    <!-- ===== 1. 위쪽: 메뉴판, 큰 글씨 ===== -->
+    <!-- 오른쪽 메뉴판 3개 (글자는 한 글자씩 위에서 아래로) -->
+    <div class="menu menu-1"><span>サ</span><span>ー</span><span>モ</span><span>ン</span></div>
+    <div class="menu menu-2"><span>マ</span><span>グ</span><span>ロ</span></div>
+    <div class="menu menu-3"><span>ヒ</span><span>ラ</span><span>メ</span></div>
+
+    <h1 class="title">回転寿司</h1>
+
+    <!-- ===== 2. 아래쪽 묶음 (카운터, 소품, 레일, 젓가락) : 화면 아래에 붙는다 ===== -->
+    <div class="bottom">
+
+      <div class="counter"></div>
+
+      <!-- 왼쪽: 간장병, 작은 접시 -->
+      <img class="soy" src="img/soy.svg" alt="">
+      <div class="dish"></div>
+
+      <!-- 오른쪽: 쌓아 둔 접시 (아래에 적은 것이 위에 겹쳐 보임) -->
+      <div class="stack">
+        <img class="st-1" src="img/stack_1.svg" alt="">
+        <img class="st-2" src="img/stack_2.svg" alt="">
+        <img class="st-3" src="img/stack_3.svg" alt="">
+        <img class="st-4" src="img/stack_4.svg" alt="">
+        <img class="st-5" src="img/stack_5.svg" alt="">
+        <img class="st-6" src="img/stack_6.svg" alt="">
+        <img class="st-7" src="img/stack_7.svg" alt="">
+      </div>
+
+      <!-- 레일: .rail = 고정된 레일 바닥, .track = 그 위에서 오른쪽으로 계속 움직이는 띠 -->
+      <div class="rail">
+        <div class="track">
+
+        <!-- 초밥 7개 (원본) -->
+        <div class="slot">
+          <a class="plate c1" href="#tuna-popup" aria-label="참치">
+            <img src="img/tuna.webp" alt="참치">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c2" href="#salmon-popup" aria-label="연어">
+            <img src="img/salmon.webp" alt="연어">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c3" href="#salmon-rae-popup" aria-label="연어알">
+            <img src="img/salmon_rae_with_gim.webp" alt="연어알">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c4" href="#egg-popup" aria-label="계란">
+            <img src="img/egg_with_gim.webp" alt="계란">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c1" href="#shrimp-popup" aria-label="새우">
+            <img src="img/shrimp.webp" alt="새우">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c2" href="#flatfish-popup" aria-label="광어">
+            <img src="img/flatfish.webp" alt="광어">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c3" href="#futomaki-popup" aria-label="후토마키">
+            <img src="img/futomaki.webp" alt="후토마키">
+          </a>
+        </div>
+
+        <!-- 초밥 7개 (복사본): 원본과 똑같이 한 번 더. 끊김 없이 이어지게 하는 용도 -->
+        <div class="slot">
+          <a class="plate c1" href="#tuna-popup" aria-label="참치">
+            <img src="img/tuna.webp" alt="참치">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c2" href="#salmon-popup" aria-label="연어">
+            <img src="img/salmon.webp" alt="연어">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c3" href="#salmon-rae-popup" aria-label="연어알">
+            <img src="img/salmon_rae_with_gim.webp" alt="연어알">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c4" href="#egg-popup" aria-label="계란">
+            <img src="img/egg_with_gim.webp" alt="계란">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c1" href="#shrimp-popup" aria-label="새우">
+            <img src="img/shrimp.webp" alt="새우">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c2" href="#flatfish-popup" aria-label="광어">
+            <img src="img/flatfish.webp" alt="광어">
+          </a>
+        </div>
+        <div class="slot">
+          <a class="plate c3" href="#futomaki-popup" aria-label="후토마키">
+            <img src="img/futomaki.webp" alt="후토마키">
+          </a>
+        </div>
+
+        </div>
+      </div>
+
+      <!-- 젓가락 = 닫힌 메뉴 : 마우스를 올리면 젓가락이 벌어지고 START 와 메뉴 4개가 나타남 (누르면 역사 선택 페이지로) -->
+      <div class="chop">
+        <a class="chopsticks" href="history_selection.html" aria-label="START">
+          <img class="stick stick-1" src="img/chopstick_1.svg" alt="">
+          <img class="stick stick-2" src="img/chopstick_2.svg" alt="">
+          <span class="start">START</span>
+        </a>
+        <nav class="navi" aria-label="메뉴">
+          <a class="n-home" href="index.html">HOME</a>
+          <a class="n-kaiten" href="kaiten_history.html" aria-label="회전초밥의 역사">HISTORY</a>
+          <a class="n-sushi" href="sushi_history.html" aria-label="스시의 역사">HISTORY</a>
+          <a class="n-make" href="make.html">MAKE</a>
+        </nav>
+      </div>
+
+    </div>
+
+    <!-- ===== 3. 맨 위 천막 (처음에 아래에 있다가 위로 올라감) ===== -->
+    <div class="noren"><img src="img/noren.webp" alt=""></div>
+
+    <!-- ===== 4. 초밥 소개 팝업 7개 (평소에는 숨김, :target일 때만 보임) ===== -->
+
+    <!-- 참치 소개 팝업 -->
+    <section class="info" id="tuna-popup">
+      <div class="card">
+        <h2 class="info-name">참치</h2>
+        <p class="info-jp">まぐろ</p>
+        <p class="info-text">회전초밥에서 가장 대표적인 네타(재료)예요. 부위에 따라 붉은살, 중뱃살, 대뱃살로 나뉘어요.</p>
+        <img class="info-img" src="img/tuna.webp" alt="참치">
+        <!-- 닫기: #로 돌아가면 :target이 풀려서 팝업이 사라진다 -->
+        <a class="close" href="#" aria-label="닫기">X</a>
+      </div>
+    </section>
+
+    <!-- 연어 소개 팝업 -->
+    <section class="info" id="salmon-popup">
+      <div class="card">
+        <h2 class="info-name">연어</h2>
+        <p class="info-jp">サーモン</p>
+        <p class="info-text">부드러운 식감과 고소한 풍미로 남녀노소 모두에게 사랑받는 대표적인 초밥이에요.</p>
+        <img class="info-img" src="img/salmon.webp" alt="연어">
+        <a class="close" href="#" aria-label="닫기">X</a>
+      </div>
+    </section>
+
+    <!-- 연어알 소개 팝업 -->
+    <section class="info" id="salmon-rae-popup">
+      <div class="card">
+        <h2 class="info-name">연어알</h2>
+        <p class="info-jp">いくら</p>
+        <p class="info-text">톡톡 터지는 식감과 입안 가득 퍼지는 바다의 풍미가 매력적인 군함말이 초밥이에요.</p>
+        <img class="info-img" src="img/salmon_rae_with_gim.webp" alt="연어알">
+        <a class="close" href="#" aria-label="닫기">X</a>
+      </div>
+    </section>
+
+    <!-- 계란 소개 팝업 -->
+    <section class="info" id="egg-popup">
+      <div class="card">
+        <h2 class="info-name">계란</h2>
+        <p class="info-jp">たまご</p>
+        <p class="info-text">달콤하고 부드러운 일본식 계란말이를 얹은 초밥으로, 초밥집의 기본 솜씨를 가늠하는 메뉴예요.</p>
+        <img class="info-img" src="img/egg_with_gim.webp" alt="계란">
+        <a class="close" href="#" aria-label="닫기">X</a>
+      </div>
+    </section>
+
+    <!-- 새우 소개 팝업 -->
+    <section class="info" id="shrimp-popup">
+      <div class="card">
+        <h2 class="info-name">새우</h2>
+        <p class="info-jp">えび</p>
+        <p class="info-text">탱글탱글하고 달큰한 살이 매력적인 초밥으로, 누구나 부담 없이 맛있게 즐길 수 있어요.</p>
+        <img class="info-img" src="img/shrimp.webp" alt="새우">
+        <a class="close" href="#" aria-label="닫기">X</a>
+      </div>
+    </section>
+
+    <!-- 광어 소개 팝업 -->
+    <section class="info" id="flatfish-popup">
+      <div class="card">
+        <h2 class="info-name">광어</h2>
+        <p class="info-jp">ひらめ</p>
+        <p class="info-text">쫄깃하고 담백한 맛이 일품인 대표 흰살생선 초밥으로, 깔끔하고 은은한 감칠맛이 특징이에요.</p>
+        <img class="info-img" src="img/flatfish.webp" alt="광어">
+        <a class="close" href="#" aria-label="닫기">X</a>
+      </div>
+    </section>
+
+    <!-- 후토마키 소개 팝업 -->
+    <section class="info" id="futomaki-popup">
+      <div class="card">
+        <h2 class="info-name">후토마키</h2>
+        <p class="info-jp">太巻き</p>
+        <p class="info-text">신선한 회와 계란, 다양한 채소를 큼직하게 말아 한입 가득 다채로운 맛을 즐기는 일본식 김밥이에요.</p>
+        <img class="info-img" src="img/futomaki.webp" alt="후토마키">
+        <a class="close" href="#" aria-label="닫기">X</a>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+
+</html>
